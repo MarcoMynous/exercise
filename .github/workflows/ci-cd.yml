@@ -58,8 +58,11 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Install Vercel CLI
-        run: npm install -g vercel@41.7.0
+        run: npm install -g vercel@65.11.0
 
       - name: Pull Vercel Preview Environment
         run: vercel pull --yes --environment=preview
@@ -92,8 +95,11 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Install Vercel CLI
-        run: npm install -g vercel@41.7.0
+        run: npm install -g vercel@65.11.0
 
       - name: Pull Vercel Production Environment
         run: vercel pull --yes --environment=production
