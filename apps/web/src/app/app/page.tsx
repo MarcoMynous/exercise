@@ -1,10 +1,13 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { BookOpen, Dumbbell, Home, TrendingUp, User } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { db, eq, memberProfiles, user } from "@atelier/db";
 import { auth } from "@/lib/auth";
-import { BRAND } from "@/lib/landing-data";
-import { SignOutButton } from "@/components/auth/SignOutButton";
+import { TodayWorkoutCard } from "@/components/member/TodayWorkoutCard";
+import { WeeklyScheduleCard } from "@/components/member/WeeklyScheduleCard";
+import { DashboardCookbookCard } from "@/components/member/DashboardCookbookCard";
+import { ProgressSummaryCard } from "@/components/member/ProgressSummaryCard";
+import { CoachMessageCard } from "@/components/member/CoachMessageCard";
 
 export default async function MemberHomePage() {
   const session = await auth.api.getSession({
@@ -46,121 +49,66 @@ export default async function MemberHomePage() {
     session.user.email.split("@")[0] ||
     "Member";
 
+  const experienceLabel = profile?.trainingExperience
+    ? profile.trainingExperience.toUpperCase()
+    : "ALL LEVELS";
+
   return (
-    <div className="flex min-h-dvh flex-col bg-cream pb-20 text-ink">
-      {/* Top Member Header */}
-      <header className="border-b border-sand/50 bg-cream/95">
-        <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-5">
-          <span className="font-serif text-[22px] font-semibold tracking-[0.04em] text-burgundy">
-            {BRAND.name}
-          </span>
-          <SignOutButton />
+    <div className="space-y-8 pb-6">
+      {/* Editorial Secondary Header Bar: Context & Goal Focus */}
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-burgundy">
+            YOUR JOURNEY &middot; ACTIVE
+          </p>
+          <h2 className="mt-1 font-serif text-[36px] font-medium leading-tight text-ink sm:text-[42px]">
+            Good to see you,{" "}
+            <span className="italic font-normal text-burgundy">
+              {firstName}.
+            </span>
+          </h2>
+          <p className="mt-1 text-[14.5px] text-ink-secondary">
+            {dbUser.primaryGoal
+              ? `Primary Focus: ${dbUser.primaryGoal}`
+              : "Train at your pace. Stay consistent."}
+          </p>
         </div>
-      </header>
 
-      {/* Main Mobile-First Member Dashboard */}
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8">
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-olive">
-          MEMBER DASHBOARD
-        </p>
-        <h1 className="mt-2 font-serif text-[36px] font-medium leading-tight text-burgundy">
-          Welcome back,{" "}
-          <span className="italic font-normal">{firstName}.</span>
-        </h1>
-        <p className="mt-2 text-[14.5px] text-ink-secondary">
-          {dbUser.primaryGoal ? (
-            <>
-              Current focus:{" "}
-              <span className="font-semibold text-ink">
-                {dbUser.primaryGoal}
-              </span>
-            </>
-          ) : (
-            <>
-              Signed in as{" "}
-              <span className="font-medium text-ink">{dbUser.email}</span>
-            </>
-          )}
-        </p>
-
-        {/* Personalized Baseline Strip */}
-        {(profile?.trainingExperience || profile?.trainingFrequency) && (
-          <div className="mt-5 flex flex-wrap gap-2">
-            {profile.trainingExperience && (
-              <span className="rounded bg-light-sand px-3 py-1 text-[12px] font-medium capitalize text-ink">
-                {profile.trainingExperience}
-              </span>
-            )}
-            {profile.trainingLocation && (
-              <span className="rounded bg-light-sand px-3 py-1 text-[12px] font-medium capitalize text-ink">
-                Trains: {profile.trainingLocation}
-              </span>
-            )}
-            {profile.trainingFrequency && (
-              <span className="rounded bg-olive-soft px-3 py-1 text-[12px] font-medium text-olive">
-                {profile.trainingFrequency.replace("_", " ")} / week
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-sand/60 bg-white p-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-burgundy">
-              TRAINING
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="inline-flex items-center gap-2 rounded-lg bg-olive-soft px-3.5 py-2 text-[13px] font-semibold text-olive">
+            <CheckCircle2 className="h-4 w-4" />
+            Program On Track
+          </span>
+          <div className="hidden text-right lg:block">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+              WEEKLY CHECK-IN
             </p>
-            <h2 className="mt-2 font-serif text-[24px] font-medium text-ink">
-              Workouts &amp; Coaching
-            </h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
-              Your Dream Body cohorts and Personal Coaching plans will appear
-              here once unlocked.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-sand/60 bg-white p-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-olive">
-              COOKBOOK
-            </p>
-            <h2 className="mt-2 font-serif text-[24px] font-medium text-ink">
-              Nourishing Recipes
-            </h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
-              Free preview recipes and your unlocked dishes will live in your
-              Cookbook tab.
+            <p className="text-[13px] font-semibold text-ink">
+              Every Sunday
             </p>
           </div>
         </div>
-      </main>
+      </div>
 
-      {/* Mobile 5-Tab Bottom Navigation Bar */}
-      <nav
-        aria-label="Member navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/60 bg-white/95 backdrop-blur-sm"
-      >
-        <div className="mx-auto grid max-w-2xl grid-cols-5 py-2.5 text-center text-[11px] font-medium">
-          <span className="flex flex-col items-center gap-1 font-semibold text-burgundy">
-            <Home className="h-4 w-4" />
-            Home
-          </span>
-          <span className="flex flex-col items-center gap-1 text-ink-muted">
-            <Dumbbell className="h-4 w-4" />
-            Training
-          </span>
-          <span className="flex flex-col items-center gap-1 text-ink-muted">
-            <BookOpen className="h-4 w-4" />
-            Cookbook
-          </span>
-          <span className="flex flex-col items-center gap-1 text-ink-muted">
-            <TrendingUp className="h-4 w-4" />
-            Progress
-          </span>
-          <span className="flex flex-col items-center gap-1 text-ink-muted">
-            <User className="h-4 w-4" />
-            Profile
-          </span>
+      {/* Asymmetric 12-Column Editorial Grid (7 Left / 5 Right) */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* LEFT COLUMN (Span 7) */}
+        <div className="flex flex-col gap-8 lg:col-span-7">
+          <TodayWorkoutCard experienceLabel={experienceLabel} />
+          <WeeklyScheduleCard />
+          <DashboardCookbookCard />
         </div>
-      </nav>
+
+        {/* RIGHT COLUMN (Span 5) */}
+        <div className="flex flex-col gap-8 lg:col-span-5">
+          <ProgressSummaryCard
+            startingWeightKg={profile?.startingWeightKg ?? null}
+            trainingFrequency={profile?.trainingFrequency ?? null}
+            trainingLocation={profile?.trainingLocation ?? null}
+          />
+          <CoachMessageCard firstName={firstName} />
+        </div>
+      </div>
     </div>
   );
 }
