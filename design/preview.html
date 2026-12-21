@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fitness Platform — Burgundy &amp; Cream Design Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-cream);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .serif { font-family: var(--font-serif); }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 48px 24px 96px;
+    }
+    header.page-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 28px;
+      margin-bottom: 44px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-burgundy);
+      margin-bottom: 8px;
+    }
+    h1.display {
+      font-family: var(--font-serif);
+      font-size: 44px;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 15px;
+      max-width: 560px;
+      margin-top: 8px;
+    }
+    section { margin-bottom: 56px; }
+    h2.section-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: var(--text-primary);
+    }
+
+    /* Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 16px;
+    }
+    .swatch {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .swatch-color { height: 84px; border-bottom: 1px solid var(--border-subtle); }
+    .swatch-meta { padding: 12px 14px; }
+    .swatch-name { font-weight: 600; font-size: 14px; }
+    .swatch-hex { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Buttons & Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 180ms ease, transform 150ms ease;
+    }
+    .btn-primary {
+      background: var(--brand-burgundy);
+      color: var(--text-on-burgundy);
+    }
+    .btn-primary:hover { background: var(--brand-burgundy-hover); }
+    .btn-secondary {
+      background: var(--surface-card);
+      color: var(--brand-burgundy);
+      border: 1px solid var(--brand-sand);
+    }
+    .btn-subtle {
+      background: var(--surface-tinted);
+      color: var(--text-primary);
+      border-radius: var(--radius-control);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .pill-success { background: var(--status-success-soft); color: var(--status-success); }
+    .pill-warning { background: var(--status-warning-soft); color: var(--status-warning); }
+    .pill-sand { background: var(--brand-sand-soft); color: var(--text-primary); }
+    .pill-burgundy { background: var(--brand-burgundy-soft); color: var(--brand-burgundy); }
+
+    /* Showcase layout */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .showcase-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Mobile Phone Mock */
+    .phone-frame {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-subtle);
+      border-radius: 32px;
+      box-shadow: 0 20px 50px rgba(35, 25, 28, 0.09);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-body { padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-tinted {
+      background: var(--surface-tinted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 16px;
+    }
+    .progress-track {
+      height: 6px;
+      background: var(--surface-tinted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 58%;
+      background: var(--brand-burgundy);
+      border-radius: 999px;
+    }
+    .recipe-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .recipe-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .recipe-img {
+      height: 104px;
+      position: relative;
+      padding: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .recipe-img.free {
+      background: linear-gradient(135deg, #E8D7C5 0%, #C9A88A 100%);
+    }
+    .recipe-img.locked {
+      background: linear-gradient(135deg, rgba(35,25,28,0.42), rgba(114,47,67,0.55)), linear-gradient(135deg, #D5B89E, #9C7A65);
+    }
+    .recipe-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .recipe-title { font-weight: 600; font-size: 14px; line-height: 1.3; }
+    .recipe-meta { font-size: 11px; color: var(--text-secondary); }
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      padding: 10px 6px 14px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .bottom-nav .active { color: var(--brand-burgundy); font-weight: 700; }
+
+    /* Admin Preview */
+    .admin-shell {
+      background: var(--surface-admin);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+    .kpi-value { font-size: 24px; font-weight: 700; margin-top: 6px; color: var(--text-primary); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      background: var(--surface-admin);
+    }
+    tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Design System Preview · v1</div>
+        <h1 class="display">Burgundy &amp; Cream <span style="font-style: italic; color: var(--brand-burgundy);">Luxury Wellness</span></h1>
+        <p class="subtitle">Editorial, personal, and calm for the mobile-first Member App; operational, crisp, and searchable for the Admin App.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary">Primary Action</button>
+        <button class="btn btn-secondary">Secondary Outline</button>
+      </div>
+    </header>
+
+    <section>
+      <h2 class="section-title">Color Palette</h2>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:#FFF8F0"></div><div class="swatch-meta"><div class="swatch-name">Cream Canvas</div><div class="swatch-hex tabular">#FFF8F0</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#722F43"></div><div class="swatch-meta"><div class="swatch-name">Deep Burgundy</div><div class="swatch-hex tabular">#722F43</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#C9A88A"></div><div class="swatch-meta"><div class="swatch-name">Warm Sand</div><div class="swatch-hex tabular">#C9A88A</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#23191C"></div><div class="swatch-meta"><div class="swatch-name">Espresso Ink</div><div class="swatch-hex tabular">#23191C</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#F7EFE6"></div><div class="swatch-meta"><div class="swatch-name">Tinted Surface</div><div class="swatch-hex tabular">#F7EFE6</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#2F6B4F"></div><div class="swatch-meta"><div class="swatch-name">Success Sage</div><div class="swatch-hex tabular">#2F6B4F</div></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Member App (Mobile-First) &amp; Admin App (Operational)</h2>
+      <div class="showcase-grid">
+        <!-- Mobile Member Preview -->
+        <div class="phone-frame">
+          <div class="phone-body">
+            <div>
+              <div style="font-size:12px; color:var(--text-secondary);">Monday · Personal Dashboard</div>
+              <div class="serif" style="font-size:28px; font-weight:600; line-height:1.15; margin-top:2px;">Good morning, Amara</div>
+            </div>
+
+            <!-- Dream Body Cohort Card -->
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="pill pill-burgundy">Dream Body · 8 Weeks</span>
+                <span class="pill pill-warning tabular">5 of 20 slots left</span>
+              </div>
+              <div class="serif" style="font-size:22px; font-weight:600; margin-top:10px;">Lower Body Sculpt &amp; Core</div>
+              <div style="font-size:13px; color:var(--text-secondary); margin-top:2px;" class="tabular">Week 3 · Day 2 · 35 min · 6 exercises</div>
+              <div class="progress-track"><div class="progress-fill"></div></div>
+              <div style="margin-top:14px;">
+                <button class="btn btn-primary" style="width:100%;">Continue Today's Workout</button>
+              </div>
+            </div>
+
+            <!-- Personal Coaching Check-in -->
+            <div class="card-tinted">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:14px;">Personal Coaching Check-In</strong>
+                <span class="pill pill-warning">Due This Week</span>
+              </div>
+              <p style="font-size:13px; color:var(--text-secondary); margin:6px 0 12px;">Share your weekly metrics, energy, and notes so your coach can review your plan.</p>
+              <button class="btn btn-secondary" style="width:100%; min-height:40px; font-size:13px;">Submit Weekly Check-In</button>
+            </div>
+
+            <!-- Cookbook Free vs Locked À la carte -->
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
+                <div class="serif" style="font-size:21px; font-weight:600;">From the Cookbook</div>
+                <span style="font-size:12px; color:var(--brand-burgundy); font-weight:600;">Unlock all 50+ →</span>
+              </div>
+              <div class="recipe-pair">
+                <div class="recipe-card">
+                  <div class="recipe-img free">
+                    <span class="pill pill-success">Free</span>
+                  </div>
+                  <div class="recipe-body">
+                    <div class="recipe-title">Spiced Berry Chia Bowl</div>
+                    <div class="recipe-meta tabular">10 min · 340 kcal · 24g P</div>
+                  </div>
+                </div>
+                <div class="recipe-card">
+                  <div class="recipe-img locked">
+                    <span class="pill pill-sand">🔒 Locked</span>
+                  </div>
+                  <div class="recipe-body">
+                    <div class="recipe-title">Suya Glazed Salmon Bowl</div>
+                    <div class="recipe-meta tabular">25 min · 480 kcal · 41g P</div>
+                    <button class="btn btn-primary tabular" style="min-height:34px; font-size:12px; padding:0 12px; margin-top:6px;">Unlock · ₦3,000</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <nav class="bottom-nav">
+            <div class="active">Home</div>
+            <div>Training</div>
+            <div>Cookbook</div>
+            <div>Progress</div>
+            <div>Profile</div>
+          </nav>
+        </div>
+
+        <!-- Desktop Admin Preview -->
+        <div class="admin-shell">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+            <div>
+              <div class="eyebrow" style="margin-bottom:2px;">Admin Workspace</div>
+              <div class="serif" style="font-size:24px; font-weight:600;">Overview &amp; Active Cohorts</div>
+            </div>
+            <button class="btn btn-primary" style="min-height:38px; font-size:13px;">+ New Dream Body Cohort</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Active Members</div>
+              <div class="kpi-value tabular">148</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Revenue (30d · Paystack)</div>
+              <div class="kpi-value tabular">₦1,845,000</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending Check-Ins</div>
+              <div class="kpi-value tabular" style="color:var(--brand-burgundy);">9</div>
+            </div>
+          </div>
+
+          <div style="font-size:13px; font-weight:600; margin-bottom:10px; color:var(--text-secondary);">Recent Paystack Payments &amp; Entitlements</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Offer</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>amara.o@email.com</td>
+                <td>Dream Body (8-Week Cohort)</td>
+                <td class="tabular"><strong>₦45,000</strong></td>
+                <td><span class="pill pill-success">Succeeded</span></td>
+              </tr>
+              <tr>
+                <td>tunde.k@email.com</td>
+                <td>Cookbook · Single Recipe</td>
+                <td class="tabular"><strong>₦3,000</strong></td>
+                <td><span class="pill pill-success">Succeeded</span></td>
+              </tr>
+              <tr>
+                <td>zainab.m@email.com</td>
+                <td>Personal Coaching + Full Cookbook</td>
+                <td class="tabular"><strong>₦85,000</strong></td>
+                <td><span class="pill pill-success">Succeeded</span></td>
+              </tr>
+              <tr>
+                <td>chidi.e@email.com</td>
+                <td>Dream Body (2-Week Reset)</td>
+                <td class="tabular"><strong>₦18,000</strong></td>
+                <td><span class="pill pill-warning">Pending</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

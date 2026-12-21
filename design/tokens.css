@@ -1,0 +1,75 @@
+/*
+ * Fitness Platform — Burgundy & Cream Luxury Wellness Design Tokens
+ * Compatible with plain CSS and Tailwind CSS v4 (@theme).
+ */
+
+:root {
+  /* Core Brand */
+  --bg-cream: #FFF8F0;
+  --brand-burgundy: #722F43;
+  --brand-burgundy-hover: #5B2334;
+  --brand-burgundy-soft: #F5E9EC;
+  --brand-sand: #C9A88A;
+  --brand-sand-soft: #F3E8DC;
+
+  /* Surfaces */
+  --surface-card: #FFFFFF;
+  --surface-tinted: #F7EFE6;
+  --surface-admin: #FAF8F6;
+  --surface-skeleton: #F0E6DC;
+
+  /* Text */
+  --text-primary: #23191C;
+  --text-secondary: #635559;
+  --text-muted: #948589;
+  --text-on-burgundy: #FFF8F0;
+
+  /* Borders & Shadows */
+  --border-subtle: #EADFD5;
+  --border-sand: #C9A88A;
+  --shadow-card: 0 4px 20px rgba(35, 25, 28, 0.05);
+  --shadow-nav: 0 -4px 20px rgba(35, 25, 28, 0.04);
+
+  /* Semantic Statuses */
+  --status-success: #2F6B4F;
+  --status-success-soft: #E8F2EC;
+  --status-warning: #A66A2C;
+  --status-warning-soft: #F9EFE4;
+  --status-danger: #9E2A2B;
+  --status-danger-soft: #F8E9E9;
+  --status-info: #4A5D73;
+  --status-info-soft: #ECF1F6;
+
+  /* Typography */
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radii */
+  --radius-card: 1rem;       /* 16px */
+  --radius-control: 0.75rem; /* 12px */
+  --radius-pill: 9999px;
+}
+
+/* Tailwind CSS v4 @theme mapping (copy into packages/ui/src/styles/theme.css)
+@theme {
+  --color-cream: var(--bg-cream);
+  --color-burgundy: var(--brand-burgundy);
+  --color-burgundy-hover: var(--brand-burgundy-hover);
+  --color-burgundy-soft: var(--brand-burgundy-soft);
+  --color-sand: var(--brand-sand);
+  --color-sand-soft: var(--brand-sand-soft);
+  --color-surface: var(--surface-card);
+  --color-surface-tinted: var(--surface-tinted);
+  --color-surface-admin: var(--surface-admin);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-border-subtle: var(--border-subtle);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+  --color-info: var(--status-info);
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+}
+*/

@@ -1,0 +1,34 @@
+@theme {
+  /* Master Design System — Burgundy, Cream & Olive Luxury Wellness */
+  --color-cream: #FFF8F0;
+  --color-burgundy: #722F43;
+  --color-burgundy-hover: #5B2334;
+  --color-burgundy-soft: #F5E9EC;
+  --color-sand: #C9A88A;
+  --color-light-sand: #F0E4D8;
+  --color-olive: #3F4D3A;
+  --color-olive-soft: #E9EDE7;
+
+  /* Surfaces & Ink */
+  --color-surface: #FFFFFF;
+  --color-surface-tinted: #F0E4D8;
+  --color-surface-admin: #FAF8F6;
+  --color-ink: #302522;
+  --color-ink-secondary: #635552;
+  --color-ink-muted: #8E7F7B;
+
+  /* Borders & Semantic */
+  --color-border-subtle: #E2D4C5;
+  --color-success: #3F4D3A;
+  --color-success-soft: #E9EDE7;
+  --color-warning: #9C6327;
+  --color-warning-soft: #F7ECE0;
+  --color-danger: #9E2A2B;
+  --color-danger-soft: #F8E9E9;
+  --color-info: #4A5D73;
+  --color-info-soft: #ECF1F6;
+
+  /* Typography */
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+}
