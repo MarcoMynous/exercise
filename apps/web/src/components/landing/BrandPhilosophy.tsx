@@ -1,4 +1,5 @@
 import { Activity, Leaf, Sparkles } from "lucide-react";
+import { Reveal } from "./Reveal";
 
 const PILLARS = [
   {
@@ -26,8 +27,7 @@ export function BrandPhilosophy() {
     <section className="bg-light-sand py-16 lg:py-28">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-16">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left Editorial Statement */}
-          <div className="text-center lg:col-span-5 lg:text-left">
+          <Reveal className="text-center lg:col-span-5 lg:text-left">
             <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-burgundy">
               A DIFFERENT APPROACH TO FITNESS
             </p>
@@ -41,13 +41,13 @@ export function BrandPhilosophy() {
               balanced approach to movement, nutrition and building sustainable
               habits.
             </p>
-          </div>
+          </Reveal>
 
-          {/* Right Open Editorial Pillars (Separated by Thin Warm-Sand Hairlines) */}
           <div className="grid grid-cols-1 divide-y divide-sand/70 lg:col-span-7 lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:pt-4">
-            {PILLARS.map(({ icon: Icon, title, description }) => (
-              <div
+            {PILLARS.map(({ icon: Icon, title, description }, index) => (
+              <Reveal
                 key={title}
+                delay={index * 90}
                 className="py-6 first:pt-0 last:pb-0 lg:px-7 lg:py-0 lg:first:pl-0 lg:last:pr-0"
               >
                 <Icon
@@ -61,7 +61,7 @@ export function BrandPhilosophy() {
                 <p className="mt-2.5 text-[14.5px] leading-[1.65] text-ink/80">
                   {description}
                 </p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>

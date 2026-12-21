@@ -1,7 +1,7 @@
-"use client";
-
+import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
-import type { CheckoutSelection } from "@/lib/landing-data";
+import { CheckoutTriggerButton } from "./CheckoutProvider";
+import { Reveal } from "./Reveal";
 
 const COACHING_BENEFITS = [
   "Personalized workout plans.",
@@ -10,13 +10,7 @@ const COACHING_BENEFITS = [
   "Dedicated progress tracking.",
 ] as const;
 
-interface PersonalCoachingSectionProps {
-  onSelectOffer: (selection: CheckoutSelection) => void;
-}
-
-export function PersonalCoachingSection({
-  onSelectOffer,
-}: PersonalCoachingSectionProps) {
+export function PersonalCoachingSection() {
   return (
     <section
       id="personal-coaching"
@@ -24,19 +18,19 @@ export function PersonalCoachingSection({
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-16">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
-          {/* Left 50% Portrait */}
-          <div className="lg:col-span-6">
-            <div className="aspect-[4/4.8] w-full overflow-hidden rounded-xl bg-light-sand">
-              <img
-                src="/images/landing/hero-creator.png"
+          <Reveal className="lg:col-span-6">
+            <div className="relative aspect-[4/4.8] w-full overflow-hidden rounded-xl bg-light-sand">
+              <Image
+                src="/images/landing/hero-creator.jpg"
                 alt="Personal fitness coach in a sunlit cream studio"
-                className="h-full w-full object-cover"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
               />
             </div>
-          </div>
+          </Reveal>
 
-          {/* Right 50% Editorial Content */}
-          <div className="lg:col-span-6">
+          <Reveal delay={100} className="lg:col-span-6">
             <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-burgundy">
               THE PERSONAL EXPERIENCE
             </p>
@@ -64,27 +58,24 @@ export function PersonalCoachingSection({
             </ul>
 
             <div className="mt-10">
-              <button
-                type="button"
-                onClick={() =>
-                  onSelectOffer({
-                    title: "Personal Coaching",
-                    subtitle:
-                      "Individualized workout plans + weekly progress check-ins",
-                    offerType: "personal_coaching",
-                    priceNgn: null,
-                  })
-                }
-                className="inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-burgundy px-7 text-[15px] font-medium text-cream transition-colors hover:bg-burgundy-hover sm:w-auto"
+              <CheckoutTriggerButton
+                selection={{
+                  title: "Personal Coaching",
+                  subtitle:
+                    "Individualized workout plans + weekly progress check-ins",
+                  offerType: "personal_coaching",
+                  priceNgn: null,
+                }}
+                className="group inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-burgundy px-7 text-[15px] font-medium text-cream transition-colors hover:bg-burgundy-hover sm:w-auto"
               >
                 Explore Coaching Plans
-                <ArrowRight className="h-4 w-4" />
-              </button>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </CheckoutTriggerButton>
               <p className="mt-3 text-[13px] tracking-[0.02em] text-ink-muted">
                 Training designed around you.
               </p>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

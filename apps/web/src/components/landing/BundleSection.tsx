@@ -1,7 +1,7 @@
-"use client";
-
+import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
-import type { CheckoutSelection } from "@/lib/landing-data";
+import { CheckoutTriggerButton } from "./CheckoutProvider";
+import { Reveal } from "./Reveal";
 
 const BUNDLE_BENEFITS = [
   "Your selected training offer.",
@@ -10,17 +10,12 @@ const BUNDLE_BENEFITS = [
   "One connected member experience.",
 ] as const;
 
-interface BundleSectionProps {
-  onSelectOffer: (selection: CheckoutSelection) => void;
-}
-
-export function BundleSection({ onSelectOffer }: BundleSectionProps) {
+export function BundleSection() {
   return (
     <section id="bundles" className="bg-burgundy py-16 text-cream lg:py-28">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-16">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left Editorial Copy */}
-          <div className="lg:col-span-6">
+          <Reveal className="lg:col-span-6">
             <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-sand">
               THE COMPLETE EXPERIENCE
             </p>
@@ -45,35 +40,33 @@ export function BundleSection({ onSelectOffer }: BundleSectionProps) {
             </ul>
 
             <div className="mt-10">
-              <button
-                type="button"
-                onClick={() =>
-                  onSelectOffer({
-                    title: "Training + Full Cookbook Bundle",
-                    subtitle:
-                      "Selected training offer + full 50+ recipe cookbook access",
-                    offerType: "bundle",
-                    priceNgn: null,
-                  })
-                }
-                className="inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-cream px-8 text-[15px] font-semibold text-burgundy transition-colors hover:bg-light-sand sm:w-auto"
+              <CheckoutTriggerButton
+                selection={{
+                  title: "Training + Full Cookbook Bundle",
+                  subtitle:
+                    "Selected training offer + full 50+ recipe cookbook access",
+                  offerType: "bundle",
+                  priceNgn: null,
+                }}
+                className="group inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-cream px-8 text-[15px] font-semibold text-burgundy transition-colors hover:bg-light-sand sm:w-auto"
               >
                 Explore Wellness Bundles
-                <ArrowRight className="h-4 w-4" />
-              </button>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </CheckoutTriggerButton>
             </div>
-          </div>
+          </Reveal>
 
-          {/* Right Editorial Product Composition */}
-          <div className="lg:col-span-6">
-            <div className="aspect-[4/3.2] w-full overflow-hidden rounded-xl border border-cream/15 bg-burgundy-hover">
-              <img
-                src="/images/landing/wellness-bundle.png"
+          <Reveal delay={120} className="lg:col-span-6">
+            <div className="relative aspect-[4/3.2] w-full overflow-hidden rounded-xl border border-cream/15 bg-burgundy-hover">
+              <Image
+                src="/images/landing/wellness-bundle.jpg"
                 alt="Editorial composition of cookbook, burgundy dumbbells, cream exercise mat, and nourishing meal"
-                className="h-full w-full object-cover"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
               />
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -1,9 +1,9 @@
 import { ArrowRight } from "lucide-react";
+import { Reveal } from "./Reveal";
 
 export function FinalCtaSection() {
   return (
     <section className="relative overflow-hidden border-t border-sand/45 bg-cream py-20 lg:py-32">
-      {/* Subtle decorative warm ambient edge accents */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 top-1/2 hidden h-72 w-72 -translate-y-1/2 rounded-full bg-light-sand/80 blur-3xl lg:block"
@@ -13,7 +13,7 @@ export function FinalCtaSection() {
         className="pointer-events-none absolute -right-24 top-1/2 hidden h-72 w-72 -translate-y-1/2 rounded-full bg-sand/25 blur-3xl lg:block"
       />
 
-      <div className="relative mx-auto max-w-[760px] px-5 text-center sm:px-6">
+      <Reveal className="relative mx-auto max-w-[760px] px-5 text-center sm:px-6">
         <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-burgundy">
           YOUR NEXT CHAPTER STARTS HERE
         </p>
@@ -30,10 +30,10 @@ export function FinalCtaSection() {
         <div className="mt-9 flex flex-col items-center gap-4">
           <a
             href="#journey"
-            className="inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-md bg-burgundy px-9 text-[15px] font-medium text-cream transition-colors hover:bg-burgundy-hover sm:w-auto"
+            className="group inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-md bg-burgundy px-9 text-[15px] font-medium text-cream transition-colors hover:bg-burgundy-hover sm:w-auto"
           >
             Start Your Journey
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </a>
           <a
             href="/sign-in"
@@ -45,7 +45,7 @@ export function FinalCtaSection() {
             </span>
           </a>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

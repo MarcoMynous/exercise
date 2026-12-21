@@ -1,24 +1,26 @@
+import Image from "next/image";
 import { ArrowRight, Instagram } from "lucide-react";
 import { BRAND } from "@/lib/landing-data";
+import { Reveal } from "./Reveal";
 
 export function MeetYourCoachSection() {
   return (
     <section id="about" className="bg-cream py-16 lg:py-28">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-16">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
-          {/* Portrait First on Mobile */}
-          <div className="lg:col-span-5">
-            <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-light-sand">
-              <img
-                src="/images/landing/hero-creator.png"
+          <Reveal className="lg:col-span-5">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-light-sand">
+              <Image
+                src="/images/landing/hero-creator.jpg"
                 alt="Portrait of the creator behind Dream Body"
-                className="h-full w-full object-cover"
+                fill
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="object-cover"
               />
             </div>
-          </div>
+          </Reveal>
 
-          {/* Editorial Story */}
-          <div className="lg:col-span-7">
+          <Reveal delay={100} className="lg:col-span-7">
             <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-burgundy">
               THE WOMAN BEHIND THE METHOD
             </p>
@@ -40,7 +42,6 @@ export function MeetYourCoachSection() {
               </p>
             </div>
 
-            {/* Creator Name & Signature Slot */}
             <div className="mt-8 border-t border-sand/50 pt-6">
               <p className="font-serif text-[26px] italic font-medium text-burgundy">
                 {BRAND.creatorName}
@@ -50,11 +51,10 @@ export function MeetYourCoachSection() {
               </p>
             </div>
 
-            {/* Action & Minimal Socials */}
             <div className="mt-7 flex flex-wrap items-center gap-6">
               <a
                 href="#personal-coaching"
-                className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-burgundy transition-all hover:gap-3"
+                className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-burgundy transition-all duration-200 hover:gap-3"
               >
                 Get to Know Me
                 <ArrowRight className="h-4 w-4" />
@@ -80,7 +80,7 @@ export function MeetYourCoachSection() {
                 </a>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

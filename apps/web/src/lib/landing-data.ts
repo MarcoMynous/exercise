@@ -89,7 +89,7 @@ export const FEATURED_PROGRAMS: DreamBodyProgram[] = [
     cohortStartDate: "Next Cohort — Announced by Admin",
     priceNgn: null,
     enrollmentState: "open",
-    image: "/images/landing/dream-body-training.png",
+    image: "/images/landing/dream-body-training.jpg",
     imageAlt: "Strength training session in a warm cream studio",
   },
   {
@@ -104,7 +104,7 @@ export const FEATURED_PROGRAMS: DreamBodyProgram[] = [
     enrollmentState: "limited",
     slotsRemaining: 5,
     maxSlots: 20,
-    image: "/images/landing/hero-creator.png",
+    image: "/images/landing/hero-creator.jpg",
     imageAlt: "Creator performing intentional strength training in burgundy activewear",
   },
   {
@@ -117,7 +117,7 @@ export const FEATURED_PROGRAMS: DreamBodyProgram[] = [
     cohortStartDate: "Upcoming Cohort",
     priceNgn: null,
     enrollmentState: "upcoming",
-    image: "/images/landing/dream-body-training.png",
+    image: "/images/landing/dream-body-training.jpg",
     imageAlt: "Structured workout movement in sunlit studio",
   },
 ];
@@ -133,7 +133,7 @@ export const FEATURED_RECIPES: RecipePreview[] = [
     category: "Breakfast",
     prepTime: "10 min prep",
     access: "free",
-    image: "/images/landing/cookbook-meal.png",
+    image: "/images/landing/cookbook-meal.jpg",
     imageAlt: "Berry overnight oats served in a ceramic bowl on warm linen",
   },
   {
@@ -143,7 +143,7 @@ export const FEATURED_RECIPES: RecipePreview[] = [
     prepTime: "20 min",
     access: "paid",
     priceNgn: 3000,
-    image: "/images/landing/cookbook-meal.png",
+    image: "/images/landing/cookbook-meal.jpg",
     imageAlt: "Balanced protein power bowl with fresh greens and grains",
   },
   {
@@ -153,7 +153,7 @@ export const FEATURED_RECIPES: RecipePreview[] = [
     prepTime: "25 min",
     access: "paid",
     priceNgn: 3000,
-    image: "/images/landing/cookbook-meal.png",
+    image: "/images/landing/cookbook-meal.jpg",
     imageAlt: "Herb roasted salmon served on a stoneware plate",
   },
   {
@@ -162,7 +162,7 @@ export const FEATURED_RECIPES: RecipePreview[] = [
     category: "Lunch",
     prepTime: "15 min",
     access: "free",
-    image: "/images/landing/cookbook-meal.png",
+    image: "/images/landing/cookbook-meal.jpg",
     imageAlt: "Fresh Mediterranean salad with herbs and olive oil in natural sunlight",
   },
 ];
