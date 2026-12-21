@@ -1,2 +1,5 @@
-// Nodemailer transport and branded email templates live here.
-export {};
+export { sendEmail, type SendEmailInput } from "./mailer";
+export {
+  sendMagicLinkEmail,
+  type SendMagicLinkEmailInput,
+} from "./magic-link";
