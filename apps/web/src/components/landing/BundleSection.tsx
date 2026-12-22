@@ -1,6 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
-import { CheckoutTriggerButton } from "./CheckoutProvider";
 import { Reveal } from "./Reveal";
 
 const BUNDLE_BENEFITS = [
@@ -47,19 +47,13 @@ export function BundleSection() {
             </ul>
 
             <div className="mt-10">
-              <CheckoutTriggerButton
-                selection={{
-                  title: "Training + Full Cookbook Bundle",
-                  subtitle:
-                    "Selected training offer + full 50+ recipe cookbook access",
-                  offerType: "bundle",
-                  priceNgn: 55000,
-                }}
-                className="group inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-burgundy px-8 text-[15px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover sm:w-auto"
+              <Link
+                href="/sign-in"
+                className="group inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-[10px] bg-burgundy px-8 text-[15px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover sm:w-auto"
               >
                 Get the Bundle
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </CheckoutTriggerButton>
+              </Link>
             </div>
           </Reveal>
 

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Calendar, Clock } from "lucide-react";
 import {
   FEATURED_PROGRAMS,
@@ -6,7 +7,6 @@ import {
   type DreamBodyProgram,
   type EnrollmentState,
 } from "@/lib/landing-data";
-import { CheckoutTriggerButton } from "./CheckoutProvider";
 import { Reveal } from "./Reveal";
 
 const STATE_STYLES: Record<
@@ -116,27 +116,19 @@ export function DreamBodySection() {
                         </span>
                       </div>
 
-                      <CheckoutTriggerButton
-                        disabled={!stateInfo.canEnroll}
-                        selection={{
-                          title: `${program.name} (${program.duration})`,
-                          subtitle: `Dream Body Cohort · ${program.level}`,
-                          offerType: "dream_body_program",
-                          priceNgn: program.priceNgn,
-                        }}
-                        className={`mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] text-[14px] font-semibold transition-colors ${
-                          stateInfo.canEnroll
-                            ? "cursor-pointer bg-burgundy text-pure-white hover:bg-burgundy-hover"
-                            : "cursor-not-allowed bg-soft-mist text-muted-sage"
-                        }`}
-                      >
-                        {stateInfo.canEnroll
-                          ? "Enroll Now"
-                          : stateInfo.label(program)}
-                        {stateInfo.canEnroll && (
+                      {stateInfo.canEnroll ? (
+                        <Link
+                          href="/sign-in"
+                          className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-burgundy text-[14px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover"
+                        >
+                          Enroll Now
                           <ArrowRight className="h-4 w-4" />
-                        )}
-                      </CheckoutTriggerButton>
+                        </Link>
+                      ) : (
+                        <span className="mt-4 inline-flex h-12 w-full cursor-not-allowed items-center justify-center rounded-[10px] bg-soft-mist text-[14px] font-semibold text-muted-sage">
+                          {stateInfo.label(program)}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </article>

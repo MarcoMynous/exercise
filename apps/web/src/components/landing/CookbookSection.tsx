@@ -1,7 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Clock, Lock } from "lucide-react";
 import { FEATURED_RECIPES, formatNgn } from "@/lib/landing-data";
-import { CheckoutTriggerButton } from "./CheckoutProvider";
 import { Reveal } from "./Reveal";
 
 export function CookbookSection() {
@@ -67,21 +67,19 @@ export function CookbookSection() {
                         {recipe.prepTime}
                       </span>
                       {!isFree ? (
-                        <CheckoutTriggerButton
-                          selection={{
-                            title: recipe.name,
-                            subtitle: "Single Recipe Unlock · Permanent Access",
-                            offerType: "single_recipe",
-                            priceNgn: recipe.priceNgn ?? 3000,
-                          }}
-                          className="cursor-pointer font-semibold text-burgundy hover:underline"
+                        <Link
+                          href="/sign-in"
+                          className="font-semibold text-burgundy hover:underline"
                         >
                           Unlock
-                        </CheckoutTriggerButton>
+                        </Link>
                       ) : (
-                        <span className="font-semibold text-dark-forest">
+                        <Link
+                          href="/sign-in"
+                          className="font-semibold text-dark-forest hover:underline"
+                        >
                           Preview
-                        </span>
+                        </Link>
                       )}
                     </div>
                   </div>
@@ -104,24 +102,19 @@ export function CookbookSection() {
               one-time payment — never a subscription.
             </p>
             <div className="mt-7 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <CheckoutTriggerButton
-                selection={{
-                  title: "Full Cookbook Access (50+ Recipes)",
-                  subtitle: "One-time payment · Permanent access to all recipes",
-                  offerType: "cookbook_full",
-                  priceNgn: 15000,
-                }}
-                className="group inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-burgundy px-7 text-[15px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover sm:w-auto"
+              <Link
+                href="/sign-in"
+                className="group inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-[10px] bg-burgundy px-7 text-[15px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover sm:w-auto"
               >
                 Explore the Cookbook
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </CheckoutTriggerButton>
-              <a
+              </Link>
+              <Link
                 href="/sign-in"
                 className="inline-flex h-11 items-center justify-center px-4 text-[14.5px] font-semibold text-dark-forest underline-offset-4 hover:underline"
               >
                 Try Free Recipes →
-              </a>
+              </Link>
             </div>
           </div>
         </Reveal>

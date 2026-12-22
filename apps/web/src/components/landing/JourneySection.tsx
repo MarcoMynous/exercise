@@ -9,7 +9,7 @@ const OFFERINGS = [
     description:
       "Individual guidance, tailored workout plans, and weekly check-ins built around your personal goals.",
     ctaLabel: "Explore coaching",
-    href: "#personal-coaching",
+    href: "/sign-in",
     image: "/images/landing/hero-creator.jpg",
     imageAlt: "Fitness coach guiding personalized training",
   },
@@ -19,7 +19,7 @@ const OFFERINGS = [
     description:
       "Structured, time-bound programs with progressive workouts and meaningful week-by-week results.",
     ctaLabel: "View programs",
-    href: "#programs",
+    href: "/sign-in",
     image: "/images/landing/dream-body-training.jpg",
     imageAlt: "Creator performing a structured strength training exercise",
   },
@@ -29,7 +29,7 @@ const OFFERINGS = [
     description:
       "Delicious, high-protein recipes for everyday living. Unlock individual dishes or the full 50+ collection.",
     ctaLabel: "Explore recipes",
-    href: "#cookbook",
+    href: "/sign-in",
     image: "/images/landing/cookbook-meal.jpg",
     imageAlt: "Balanced nutritious meal styled on a ceramic plate",
   },

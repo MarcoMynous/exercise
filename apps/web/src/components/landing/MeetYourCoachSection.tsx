@@ -55,7 +55,7 @@ export function MeetYourCoachSection() {
 
             <div className="mt-7 flex flex-wrap items-center gap-6">
               <a
-                href="#personal-coaching"
+                href="/sign-in"
                 className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-burgundy transition-all duration-200 hover:gap-3"
               >
                 Explore Personal Coaching

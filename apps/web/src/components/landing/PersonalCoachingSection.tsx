@@ -1,6 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
-import { CheckoutTriggerButton } from "./CheckoutProvider";
 import { Reveal } from "./Reveal";
 
 const COACHING_BENEFITS = [
@@ -60,19 +60,13 @@ export function PersonalCoachingSection() {
             </ul>
 
             <div className="mt-10">
-              <CheckoutTriggerButton
-                selection={{
-                  title: "Personal Coaching (1 Month)",
-                  subtitle:
-                    "Individualized workout plans + weekly progress check-ins",
-                  offerType: "personal_coaching",
-                  priceNgn: 75000,
-                }}
-                className="group inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-burgundy px-7 text-[15px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover sm:w-auto"
+              <Link
+                href="/sign-in"
+                className="group inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-[10px] bg-burgundy px-7 text-[15px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover sm:w-auto"
               >
                 Explore Personal Coaching
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </CheckoutTriggerButton>
+              </Link>
               <p className="mt-3 text-[13px] text-muted-sage">
                 Starting from ₦75,000 / month · Direct coach support.
               </p>
