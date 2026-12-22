@@ -2,7 +2,10 @@ import { headers } from "next/headers";
 import { auditLogs, db, eq, user } from "@atelier/db";
 import { auth } from "@/lib/auth";
 
-const OWNER_EMAIL = "ulonnamugochukwu@gmail.com";
+const ADMIN_EMAILS = new Set([
+  "ulonnamugochukwu@gmail.com",
+  (process.env.ADMIN_DEFAULT_EMAIL || "admin@dreambody.fit").toLowerCase(),
+]);
 
 export interface AdminUser {
   id: string;
@@ -32,7 +35,7 @@ export async function getAdminSession(): Promise<AdminUser | null> {
 
   const isAdmin =
     dbUser.role === "admin" ||
-    dbUser.email.toLowerCase() === OWNER_EMAIL;
+    ADMIN_EMAILS.has(dbUser.email.toLowerCase());
 
   if (!isAdmin) return null;
 
