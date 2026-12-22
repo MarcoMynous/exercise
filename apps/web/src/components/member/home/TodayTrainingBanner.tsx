@@ -25,13 +25,13 @@ export function TodayTrainingBanner() {
 
         <div className="flex flex-wrap items-center gap-4">
           <Link
-            href="/app/training"
+            href="/app/training/workouts/lower-body-strength/play"
             className="inline-flex h-12 items-center justify-center rounded-xl bg-burgundy px-7 text-[14px] font-semibold text-pure-white transition-colors duration-150 hover:bg-burgundy-hover"
           >
             Start Workout
           </Link>
           <Link
-            href="/app/training"
+            href="/app/training/workouts/lower-body-strength"
             className="px-2 py-1 text-[14px] font-semibold text-deep-charcoal transition-colors duration-150 hover:text-burgundy"
           >
             Preview exercises

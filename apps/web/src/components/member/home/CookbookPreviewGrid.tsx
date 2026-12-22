@@ -5,6 +5,7 @@ import { ArrowRight, Lock } from "lucide-react";
 const DASHBOARD_RECIPES = [
   {
     id: "rec-bowl",
+    slug: "protein-power-bowl",
     name: "Protein Power Bowl",
     meta: "20 min · 34g protein",
     status: "unlocked" as const,
@@ -13,6 +14,7 @@ const DASHBOARD_RECIPES = [
   },
   {
     id: "rec-oats",
+    slug: "berry-overnight-oats",
     name: "Berry Overnight Oats",
     meta: "10 min · 320 kcal",
     status: "free" as const,
@@ -21,6 +23,7 @@ const DASHBOARD_RECIPES = [
   },
   {
     id: "rec-salmon",
+    slug: "grilled-salmon-greens",
     name: "Grilled Salmon & Greens",
     meta: "25 min · 410 kcal",
     status: "locked" as const,
@@ -56,7 +59,7 @@ export function CookbookPreviewGrid() {
         {DASHBOARD_RECIPES.map((recipe) => (
           <Link
             key={recipe.id}
-            href="/app/cookbook"
+            href={`/app/cookbook/${recipe.slug}`}
             className="group flex flex-col gap-2"
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-soft-mist">

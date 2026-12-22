@@ -24,7 +24,7 @@ export function WeeklyCheckInBanner() {
       </div>
 
       <Link
-        href="/app/progress"
+        href="/app/progress/check-in"
         className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-burgundy px-7 text-[14px] font-semibold text-pure-white transition-colors duration-150 hover:bg-burgundy-hover"
       >
         Complete check-in

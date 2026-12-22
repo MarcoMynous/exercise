@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { BRAND } from "@/lib/landing-data";
+import { NotificationsDrawer } from "@/components/member/shared/NotificationsDrawer";
 
 const NAV_ITEMS = [
   { href: "/app", label: "Home", icon: Home },
@@ -60,9 +61,10 @@ export function MemberShell({
   const pathname = usePathname();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  // Onboarding uses its own dedicated full-screen flow
-  if (pathname?.startsWith("/app/onboarding")) {
+  // Onboarding and the immersive Active Workout Player hide the primary navigation chrome
+  if (pathname?.startsWith("/app/onboarding") || pathname?.endsWith("/play")) {
     return <>{children}</>;
   }
 
@@ -78,13 +80,12 @@ export function MemberShell({
 
   return (
     <div className="flex min-h-dvh bg-pure-white text-deep-charcoal">
-      {/* Persistent Desktop Left Sidebar (232px, Pure White + Neutral Border) */}
+      {/* Persistent Desktop Left Sidebar (232px) */}
       <aside
         aria-label="Member navigation"
         className="fixed left-0 top-0 z-40 hidden h-full w-[232px] shrink-0 flex-col justify-between border-r border-neutral-border bg-pure-white px-4 py-6 lg:flex"
       >
         <div className="flex flex-col gap-8">
-          {/* Brand Logo & Wordmark in Burgundy */}
           <Link
             href="/app"
             className="flex items-center gap-2 rounded-lg px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
@@ -116,7 +117,6 @@ export function MemberShell({
             </span>
           </Link>
 
-          {/* Five Primary Navigation Items */}
           <nav className="flex flex-col gap-1">
             {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
               const isActive =
@@ -142,7 +142,6 @@ export function MemberShell({
           </nav>
         </div>
 
-        {/* Bottom Sidebar: Help + Member Account */}
         <div className="flex flex-col gap-3">
           <a
             href={`mailto:${BRAND.email}`}
@@ -185,7 +184,6 @@ export function MemberShell({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-0 lg:pl-[232px]">
-        {/* Minimal Top Header (h-16) */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-neutral-border bg-pure-white/95 px-5 backdrop-blur-sm lg:px-12">
           <div className="flex items-center gap-2.5">
             <Link
@@ -200,17 +198,18 @@ export function MemberShell({
           </div>
 
           <div className="flex items-center gap-3">
-            <Link
-              href="/app/progress"
-              aria-label="Notifications and weekly check-in"
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-border bg-pure-white text-deep-charcoal transition-colors hover:bg-soft-mist"
+            <button
+              type="button"
+              onClick={() => setNotificationsOpen(true)}
+              aria-label="Open notifications"
+              className="relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-neutral-border bg-pure-white text-deep-charcoal transition-colors hover:bg-soft-mist"
             >
               <Bell className="h-[19px] w-[19px]" strokeWidth={1.7} />
               <span
                 aria-hidden="true"
                 className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-burgundy"
               />
-            </Link>
+            </button>
 
             <Link
               href="/app/profile"
@@ -222,7 +221,6 @@ export function MemberShell({
           </div>
         </header>
 
-        {/* Page Main Content */}
         <main className="flex-1 px-5 py-7 lg:px-12 lg:py-8">
           <div className="mx-auto max-w-[1040px]">{children}</div>
         </main>
@@ -245,9 +243,7 @@ export function MemberShell({
                 href={href}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex flex-col items-center gap-1 py-1 text-[11px] font-medium transition-colors ${
-                  isActive
-                    ? "font-semibold text-burgundy"
-                    : "text-muted-sage"
+                  isActive ? "font-semibold text-burgundy" : "text-muted-sage"
                 }`}
               >
                 <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
@@ -257,6 +253,11 @@ export function MemberShell({
           })}
         </div>
       </nav>
+
+      <NotificationsDrawer
+        open={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+      />
     </div>
   );
 }

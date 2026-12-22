@@ -13,8 +13,9 @@
 
 ## 1. Brand Mood & Aesthetic Rules
 
-- **Theme:** **Burgundy, Cream & Olive Green — Luxury Wellness** (60% Warm Cream `#FFF8F0`, 20% Burgundy `#722F43`, 10% Light Sand `#F0E4D8`, 7% Olive Green `#3F4D3A`, 3% Warm Sand `#C9A88A`)
-- **Member & Landing Surface Mood:** Personal, editorial, warm, unhurried, museum-like minimalism. Generous whitespace, refined serif headings, warm photography, and calm burgundy/sand accents.
+- **Theme (Public Landing & Auth):** **Burgundy, Cream & Olive Green — Luxury Wellness** (60% Warm Cream `#FFF8F0`, 20% Burgundy `#722F43`, 10% Light Sand `#F0E4D8`, 7% Olive Green `#3F4D3A`, 3% Warm Sand `#C9A88A`)
+- **Theme (Member App `/app/*`):** **Modern Botanical Luxury** — Pure White (`#FFFFFF`) primary canvas, Pale Sage (`#EAF0E7`) feature sections, Soft Sage (`#A8B5A2`) accents, Soft Mist (`#F3F5F1`) inputs/cards, Burgundy (`#722F43`) primary CTAs, Burgundy Tint (`#F3E8EC`) active nav highlights, Deep Charcoal (`#252B25`) primary ink, Muted Sage (`#626B61`) secondary ink, Dark Forest (`#35483B`) status/free labels, and Neutral Border (`#E3E8E0`).
+- **Member & Landing Surface Mood:** Personal, editorial, warm, unhurried, museum-like minimalism. Generous whitespace, refined serif headings, warm photography, and calm burgundy/sage accents.
 - **Admin Surface Mood:** Connected to the same brand tokens, dialed down to crisp operational clarity—cooler alabaster background (`#FAF8F6`), pure white tables, tabular numerals, fast search, and scannable status pills.
 - **Strictly Forbidden:** Neon fitness greens/oranges, harsh pure-black `#000000` backgrounds, cluttered gamification badges, fake countdown timers, aggressive popups, or dense walls of unspaced text.
 
