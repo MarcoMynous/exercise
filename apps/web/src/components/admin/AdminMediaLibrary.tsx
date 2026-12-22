@@ -3,7 +3,16 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Check, Copy, Film, Image as ImageIcon, Plus, Trash2, X } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Film,
+  Image as ImageIcon,
+  Plus,
+  Trash2,
+  UploadCloud,
+  X,
+} from "lucide-react";
 
 export interface MediaAssetDTO {
   id: string;
@@ -25,6 +34,78 @@ export function AdminMediaLibrary({ assets }: { assets: MediaAssetDTO[] }) {
   const [newFolder, setNewFolder] = useState("Exercise Videos");
   const [url, setUrl] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadFolder, setUploadFolder] = useState("Exercise Videos");
+
+  const handleDirectUpload = async (file: File) => {
+    setUploadError(null);
+    setUploadProgress(2);
+    try {
+      const presignRes = await fetch("/api/admin/media/presign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          contentType: file.type || "application/octet-stream",
+          folder: uploadFolder,
+        }),
+      });
+      const presignData = await presignRes.json().catch(() => ({}));
+      if (!presignRes.ok) {
+        throw new Error(presignData.error || "Could not prepare R2 upload.");
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", presignData.uploadUrl);
+        xhr.setRequestHeader(
+          "Content-Type",
+          file.type || "application/octet-stream"
+        );
+        xhr.upload.onprogress = (evt) => {
+          if (evt.lengthComputable) {
+            setUploadProgress(Math.round((evt.loaded / evt.total) * 95));
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve();
+          } else {
+            reject(new Error(`Upload failed with status ${xhr.status}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error("Network error during R2 upload"));
+        xhr.send(file);
+      });
+
+      setUploadProgress(98);
+      const assetTitle = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+      const assetKind = file.type.startsWith("video/") ? "video" : "image";
+
+      const regRes = await fetch("/api/admin/media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: assetTitle || file.name,
+          assetType: assetKind,
+          folder: uploadFolder,
+          url: presignData.publicUrl,
+          sizeKb: Math.max(1, Math.round(file.size / 1024)),
+        }),
+      });
+      if (!regRes.ok) {
+        throw new Error("Uploaded to R2, but failed to register in library.");
+      }
+      setUploadProgress(null);
+      router.refresh();
+    } catch (err) {
+      setUploadProgress(null);
+      setUploadError(
+        err instanceof Error ? err.message : "Upload failed. Please try again."
+      );
+    }
+  };
 
   const folders = useMemo(
     () => ["All", ...Array.from(new Set(assets.map((a) => a.folder)))],
@@ -96,6 +177,71 @@ export function AdminMediaLibrary({ assets }: { assets: MediaAssetDTO[] }) {
           Register Media Asset
         </button>
       </div>
+
+      {/* Direct Cloudflare R2 Uploader */}
+      <section className="flex flex-col gap-3 rounded-2xl border border-dashed border-soft-sage bg-pale-sage/50 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pure-white text-burgundy">
+            <UploadCloud className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-[14.5px] font-semibold text-deep-charcoal">
+              Direct upload to Cloudflare R2
+            </p>
+            <p className="text-[12.5px] text-muted-sage">
+              Upload workout walkthrough videos (.mp4) or recipe photos directly
+              to your R2 CDN bucket.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            value={uploadFolder}
+            onChange={(e) => setUploadFolder(e.target.value)}
+            aria-label="Target folder"
+            className="h-10 rounded-[9px] border border-neutral-border bg-pure-white px-3 text-[13px] font-medium text-deep-charcoal"
+          >
+            <option value="Exercise Videos">Exercise Videos</option>
+            <option value="Recipe Photos">Recipe Photos</option>
+            <option value="Stylized Figures">Stylized Figures</option>
+            <option value="Brand Assets">Brand Assets</option>
+          </select>
+
+          <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[9px] bg-burgundy px-4 text-[13px] font-semibold text-pure-white hover:bg-burgundy-hover">
+            <UploadCloud className="h-4 w-4" />
+            {uploadProgress !== null
+              ? `Uploading ${uploadProgress}%...`
+              : "Upload File"}
+            <input
+              type="file"
+              accept="image/*,video/*"
+              disabled={uploadProgress !== null}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) handleDirectUpload(file);
+                e.target.value = "";
+              }}
+              className="sr-only"
+            />
+          </label>
+        </div>
+      </section>
+
+      {uploadProgress !== null && (
+        <div className="h-2 w-full overflow-hidden rounded-full bg-soft-mist">
+          <div
+            style={{ width: `${uploadProgress}%` }}
+            className="h-full rounded-full bg-burgundy transition-all duration-150"
+          />
+        </div>
+      )}
+
+      {uploadError && (
+        <p className="rounded-xl bg-danger-soft px-4 py-3 text-[13px] font-medium text-danger">
+          {uploadError}
+        </p>
+      )}
 
       {/* Folder Pills */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
