@@ -9,6 +9,7 @@ import {
   Dumbbell,
   HelpCircle,
   Home,
+  LayoutDashboard,
   LogOut,
   TrendingUp,
   User,
@@ -49,6 +50,7 @@ interface MemberShellProps {
   fullName: string;
   email: string;
   accessSummary: string;
+  isAdmin?: boolean;
   children: ReactNode;
 }
 
@@ -56,6 +58,7 @@ export function MemberShell({
   fullName,
   email,
   accessSummary,
+  isAdmin = false,
   children,
 }: MemberShellProps) {
   const pathname = usePathname();
@@ -143,6 +146,15 @@ export function MemberShell({
         </div>
 
         <div className="flex flex-col gap-3">
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="flex min-h-[42px] items-center gap-3 rounded-xl bg-burgundy-tint px-4 text-[13.5px] font-semibold text-burgundy transition-colors hover:bg-burgundy hover:text-pure-white"
+            >
+              <LayoutDashboard className="h-[17px] w-[17px]" strokeWidth={1.8} />
+              <span>Admin Workspace</span>
+            </Link>
+          )}
           <a
             href={`mailto:${BRAND.email}`}
             className="flex min-h-[44px] items-center gap-3.5 rounded-xl px-4 text-[14px] font-normal text-muted-sage transition-colors hover:bg-soft-mist hover:text-deep-charcoal"

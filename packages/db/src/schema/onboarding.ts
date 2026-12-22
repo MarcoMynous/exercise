@@ -1,4 +1,5 @@
 import {
+  boolean,
   integer,
   numeric,
   pgTable,
@@ -35,6 +36,9 @@ export const memberProfiles = pgTable("member_profiles", {
   trainingLocation: text("training_location"), // 'gym' | 'home' | 'both'
   trainingFrequency: text("training_frequency"), // '2_days' | '3_days' | '4_days' | '5_plus'
   startingPhotoKey: text("starting_photo_key"),
+  whatsappNumber: text("whatsapp_number"),
+  whatsappOptIn: boolean("whatsapp_opt_in").notNull().default(false),
+  emailRemindersOptIn: boolean("email_reminders_opt_in").notNull().default(false),
   lastCompletedStep: integer("last_completed_step").notNull().default(0),
   programStartDate: timestamp("program_start_date"),
   createdAt: timestamp("created_at").notNull().defaultNow(),

@@ -23,6 +23,7 @@ export default async function MemberAppLayout({
       .select({
         name: user.name,
         email: user.email,
+        role: user.role,
       })
       .from(user)
       .where(eq(user.id, session.user.id))
@@ -49,11 +50,17 @@ export default async function MemberAppLayout({
         ? "Cookbook Member"
         : "Dream Body Member";
 
+  const isAdmin =
+    dbUser?.role === "admin" ||
+    (dbUser?.email ?? session.user.email).toLowerCase() ===
+      "ulonnamugochukwu@gmail.com";
+
   return (
     <MemberShell
       fullName={fullName}
       email={dbUser?.email ?? session.user.email}
       accessSummary={accessSummary}
+      isAdmin={isAdmin}
     >
       {children}
     </MemberShell>

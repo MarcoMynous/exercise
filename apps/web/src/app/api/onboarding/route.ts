@@ -25,6 +25,9 @@ const onboardingPayloadSchema = z.object({
     .enum(["2_days", "3_days", "4_days", "5_plus", ""])
     .optional(),
   startingPhotoKey: z.string().max(1_500_000).optional(),
+  whatsappNumber: z.string().trim().max(30).optional(),
+  whatsappOptIn: z.boolean().optional(),
+  emailRemindersOptIn: z.boolean().optional(),
   lastCompletedStep: z.number().int().min(0).max(6).optional(),
   complete: z.boolean().optional(),
 });
@@ -84,6 +87,15 @@ export async function PATCH(request: Request) {
   }
   if (data.startingPhotoKey !== undefined) {
     updateFields.startingPhotoKey = data.startingPhotoKey || null;
+  }
+  if (data.whatsappNumber !== undefined) {
+    updateFields.whatsappNumber = data.whatsappNumber || null;
+  }
+  if (data.whatsappOptIn !== undefined) {
+    updateFields.whatsappOptIn = data.whatsappOptIn;
+  }
+  if (data.emailRemindersOptIn !== undefined) {
+    updateFields.emailRemindersOptIn = data.emailRemindersOptIn;
   }
   if (data.lastCompletedStep !== undefined) {
     updateFields.lastCompletedStep = data.lastCompletedStep;
