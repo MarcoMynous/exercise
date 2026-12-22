@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, MailCheck } from "lucide-react";
+import { Check, ExternalLink, Mail } from "lucide-react";
 import { BRAND } from "@/lib/landing-data";
+import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
 import { ResendMagicLink } from "@/components/auth/ResendMagicLink";
 
 export const metadata: Metadata = {
@@ -19,78 +20,78 @@ export default async function CheckEmailPage({
   const email = typeof params.email === "string" ? params.email.trim() : "";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-soft-mist text-deep-charcoal">
-      {/* Minimal Top Bar */}
-      <header className="mx-auto flex h-20 w-full max-w-[1280px] items-center justify-between px-5 sm:px-6 lg:px-16">
-        <Link
-          href="/"
-          className="font-serif text-[25px] font-semibold tracking-[0.02em] text-burgundy transition-opacity hover:opacity-80"
-        >
-          {BRAND.name}.
-        </Link>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted-sage transition-colors hover:text-burgundy"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Home
-        </Link>
-      </header>
-
-      {/* Centered Confirmation Card */}
-      <main className="flex flex-1 items-center justify-center px-5 pb-16 pt-6 sm:px-6">
-        <div className="animate-editorial-up w-full max-w-[480px]">
-          <div className="rounded-2xl border border-neutral-border bg-pure-white p-7 text-center shadow-xs sm:p-10">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-pale-sage text-dark-forest">
-              <MailCheck className="h-6 w-6" strokeWidth={1.7} />
-            </div>
-
-            <p className="mt-6 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-dark-forest">
-              MAGIC LINK SENT
-            </p>
-            <h1 className="mt-2.5 font-serif text-[36px] font-medium leading-[1.1] text-deep-charcoal sm:text-[42px]">
-              Check your{" "}
-              <span className="italic font-normal text-burgundy">inbox.</span>
-            </h1>
-
-            <p className="mt-4 text-[15px] leading-[1.7] text-muted-sage">
-              We&apos;ve sent a secure sign-in link to{" "}
-              {email ? (
-                <span className="font-semibold text-deep-charcoal">{email}</span>
-              ) : (
-                "your email address"
-              )}
-              .
-            </p>
-
-            {/* Clear Inbox / Spam Reminder Box */}
-            <div className="mt-6 rounded-xl bg-pale-sage/80 p-4 text-left text-[13.5px] leading-[1.65] text-deep-charcoal">
-              <p className="font-semibold text-burgundy">
-                Don&apos;t see it right away?
-              </p>
-              <p className="mt-1">
-                Please check your <strong>Inbox</strong>,{" "}
-                <strong>Spam / Junk</strong>, or <strong>Promotions</strong>{" "}
-                folder. The link expires in 10 minutes and works once.
-              </p>
-            </div>
-
-            <ResendMagicLink email={email} />
-
-            <div className="mt-6 border-t border-neutral-border pt-5">
-              <Link
-                href="/sign-in"
-                className="text-[13.5px] font-medium text-muted-sage transition-colors hover:text-burgundy"
-              >
-                Entered the wrong email?{" "}
-                <span className="font-semibold text-burgundy underline underline-offset-4">
-                  Use a different address
-                </span>
-              </Link>
-            </div>
-          </div>
+    <AuthSplitLayout>
+      <div className="animate-editorial-up">
+        {/* Refined Pale Sage Envelope + Forest Checkmark */}
+        <div className="relative inline-flex h-14 w-14 items-center justify-center rounded-full bg-pale-sage text-dark-forest">
+          <Mail className="h-6 w-6" strokeWidth={1.6} />
+          <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-pure-white bg-dark-forest text-pure-white">
+            <Check className="h-3 w-3" strokeWidth={3} />
+          </span>
         </div>
-      </main>
-    </div>
+
+        <h1 className="mt-6 font-serif text-[38px] font-medium leading-[1.08] text-deep-charcoal sm:text-[44px]">
+          Check your{" "}
+          <span className="italic font-normal text-burgundy">inbox.</span>
+        </h1>
+
+        <p className="mt-2.5 text-[15px] leading-[1.65] text-muted-sage">
+          We&apos;ve sent a secure sign-in link to your email address.
+        </p>
+
+        {/* Soft Mist Email Pill + Edit Action */}
+        {email && (
+          <div className="mt-5 flex items-center justify-between gap-3 rounded-[12px] border border-neutral-border bg-soft-mist px-4 py-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Mail className="h-4 w-4 shrink-0 text-muted-sage" />
+              <span className="truncate text-[14px] font-semibold text-deep-charcoal">
+                {email}
+              </span>
+            </div>
+            <Link
+              href={`/sign-in?email=${encodeURIComponent(email)}`}
+              className="shrink-0 text-[13px] font-semibold text-burgundy hover:underline"
+            >
+              Edit
+            </Link>
+          </div>
+        )}
+
+        <p className="mt-4 text-[14px] leading-[1.65] text-muted-sage">
+          Open the email and select the sign-in button to continue your wellness
+          journey.
+        </p>
+
+        {/* Primary Action: Open Email App */}
+        <div className="mt-6">
+          <a
+            href="mailto:"
+            className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-[10px] bg-burgundy px-6 text-[15px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover"
+          >
+            Open email app
+            <ExternalLink className="h-4 w-4" />
+          </a>
+        </div>
+
+        <ResendMagicLink email={email} />
+
+        <p className="mt-5 text-[12.5px] leading-relaxed text-muted-sage">
+          Remember to check your <strong>Spam / Junk</strong> or{" "}
+          <strong>Promotions</strong> folder. The link expires in 10 minutes and
+          can be used once.
+        </p>
+
+        <div className="mt-6 border-t border-neutral-border pt-5">
+          <Link
+            href={
+              email ? `/sign-in?email=${encodeURIComponent(email)}` : "/sign-in"
+            }
+            className="text-[13.5px] font-semibold text-deep-charcoal transition-colors hover:text-burgundy"
+          >
+            ← Back to sign in
+          </Link>
+        </div>
+      </div>
+    </AuthSplitLayout>
   );
 }

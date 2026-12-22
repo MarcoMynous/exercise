@@ -7,9 +7,9 @@ import { authClient } from "@/lib/auth-client";
 
 const DEFAULT_ADMIN_EMAIL = "admin@dreambody.fit";
 
-export function SignInForm() {
+export function SignInForm({ initialEmail = "" }: { initialEmail?: string }) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [passwordStep, setPasswordStep] = useState(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -125,7 +125,7 @@ export function SignInForm() {
                 setPassword("");
               }
             }}
-            placeholder="you@example.com"
+            placeholder="Enter your email address"
             disabled={loading}
             className="h-[52px] w-full rounded-[10px] border border-neutral-border bg-soft-mist/60 pl-11 pr-4 text-[16px] text-deep-charcoal placeholder:text-muted-sage transition-colors focus:border-burgundy focus:bg-pure-white focus:outline-none disabled:opacity-60"
           />
@@ -214,7 +214,7 @@ export function SignInForm() {
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            {passwordStep ? "Signing in to Admin..." : "Sending your link..."}
+            {passwordStep ? "Signing in to Admin..." : "Sending link..."}
           </>
         ) : passwordStep ? (
           <>
@@ -223,7 +223,7 @@ export function SignInForm() {
           </>
         ) : (
           <>
-            Continue
+            Send sign-in link
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </>
         )}

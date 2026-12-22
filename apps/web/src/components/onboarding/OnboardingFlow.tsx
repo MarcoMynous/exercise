@@ -9,13 +9,10 @@ import {
   Building2,
   Camera,
   Check,
-  Clock,
   Home,
   Loader2,
-  Lock,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { BRAND } from "@/lib/landing-data";
@@ -36,7 +33,6 @@ interface OnboardingFlowProps {
   initialData: OnboardingData;
 }
 
-/** Downscales a chosen image on the client so uploads stay fast on slow mobile networks. */
 async function compressImageToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -76,7 +72,6 @@ export function OnboardingFlow({
   const steps = getStepsForTrack(track);
   const totalSteps = steps.length;
 
-  // Determine starting screen (resume where user left off if they disconnected mid-flow)
   const initialScreen: OnboardingStepKey = (() => {
     if (initialData.lastCompletedStep > 0) {
       const resumeIdx = Math.min(initialData.lastCompletedStep, totalSteps - 1);
@@ -88,6 +83,9 @@ export function OnboardingFlow({
   const [currentScreen, setCurrentScreen] =
     useState<OnboardingStepKey>(initialScreen);
   const [form, setForm] = useState<OnboardingData>(initialData);
+  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [whatsappOptIn, setWhatsappOptIn] = useState(false);
+  const [emailOptIn, setEmailOptIn] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -100,7 +98,12 @@ export function OnboardingFlow({
         : Math.round(((activeStepIndex + 1) / totalSteps) * 100);
 
   async function saveProgress(
-    partial: Partial<OnboardingData> & { complete?: boolean }
+    partial: Partial<OnboardingData> & {
+      whatsappNumber?: string;
+      whatsappOptIn?: boolean;
+      emailRemindersOptIn?: boolean;
+      complete?: boolean;
+    }
   ): Promise<boolean> {
     setSaving(true);
     setError(null);
@@ -141,12 +144,20 @@ export function OnboardingFlow({
     const isLastQuestion = activeStepIndex === totalSteps - 1;
     const nextStepNumber = activeStepIndex + 1;
 
-    const payload: Partial<OnboardingData> & { complete?: boolean } = {
+    const payload: Partial<OnboardingData> & {
+      whatsappNumber?: string;
+      whatsappOptIn?: boolean;
+      emailRemindersOptIn?: boolean;
+      complete?: boolean;
+    } = {
       lastCompletedStep: nextStepNumber,
     };
 
     if (currentScreen === "goal") {
       payload.fitnessGoal = options?.skip ? "" : form.fitnessGoal;
+      payload.whatsappNumber = whatsappNumber.trim();
+      payload.whatsappOptIn = whatsappOptIn;
+      payload.emailRemindersOptIn = emailOptIn;
     } else if (currentScreen === "body") {
       payload.startingWeightKg = options?.skip ? "" : form.startingWeightKg;
       payload.heightCm = options?.skip ? "" : form.heightCm;
@@ -174,819 +185,686 @@ export function OnboardingFlow({
     }
   }
 
-  async function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
+  async function handlePhotoUpload(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 15 * 1024 * 1024) {
-      setError("Please select an image smaller than 15MB.");
-      return;
-    }
     setError(null);
     try {
       const compressed = await compressImageToDataUrl(file);
       setForm((prev) => ({ ...prev, startingPhotoKey: compressed }));
     } catch {
-      setError("Could not process that image. Please try another photo.");
+      setError("Could not process that photo. Please try another image.");
     }
   }
 
   const canContinue = (() => {
-    if (saving) return false;
-    if (currentScreen === "goal") {
-      return track === "cookbook" ? true : Boolean(form.fitnessGoal);
-    }
-    if (currentScreen === "body") {
-      return true; // Skippable or partial
-    }
-    if (currentScreen === "experience") {
-      return Boolean(form.trainingExperience);
-    }
+    if (currentScreen === "goal") return Boolean(form.fitnessGoal) || track === "cookbook";
+    if (currentScreen === "experience") return Boolean(form.trainingExperience);
     if (currentScreen === "training") {
       return Boolean(form.trainingLocation && form.trainingFrequency);
-    }
-    if (currentScreen === "photo") {
-      return true;
     }
     return true;
   })();
 
+  const isOptionalStep =
+    currentScreen === "body" ||
+    currentScreen === "photo" ||
+    (currentScreen === "goal" && track === "cookbook");
+
   return (
-    <div className="min-h-dvh bg-cream text-ink">
-      {/* PERSISTENT DESKTOP LEFT SIDEBAR */}
-      <aside className="fixed left-0 top-0 z-30 hidden h-full w-[34%] max-w-[440px] flex-col justify-between overflow-y-auto border-r border-sand/60 bg-light-sand p-9 lg:flex">
-        <div className="space-y-9">
-          {/* Brand Wordmark */}
-          <div className="flex items-center justify-between">
-            <span className="font-serif text-[26px] font-semibold tracking-[0.04em] text-burgundy">
-              {BRAND.name}
-            </span>
-            <span className="rounded bg-cream/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-olive">
-              {track === "cookbook"
-                ? "Cookbook"
-                : track === "bundle"
-                  ? "Bundle"
-                  : "Training"}
-            </span>
-          </div>
+    <div className="flex min-h-dvh flex-col bg-pure-white text-deep-charcoal lg:flex-row">
+      {/* Persistent Desktop Left Pale Sage Progress Sidebar (~34%) */}
+      <aside className="hidden lg:flex lg:w-[34%] lg:max-w-[440px] lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-neutral-border lg:bg-pale-sage lg:p-10">
+        <div>
+          <p className="font-serif text-[26px] font-semibold tracking-[0.02em] text-burgundy">
+            {BRAND.name}.
+          </p>
 
-          {/* Sidebar Intro */}
-          <div className="space-y-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-burgundy">
-              PERSONALIZED ROADMAP
-            </p>
-            <h2 className="font-serif text-[30px] font-medium leading-[1.15] text-ink">
-              Let&apos;s set up your{" "}
-              <span className="italic font-normal text-burgundy">journey.</span>
-            </h2>
-            <p className="text-[14px] leading-[1.6] text-ink-secondary">
-              A few quick questions so your dashboard and progress tracker feel
-              personal.
-            </p>
-          </div>
+          <h2 className="mt-10 font-serif text-[34px] font-medium leading-[1.12] text-deep-charcoal">
+            Your journey{" "}
+            <span className="italic font-normal text-burgundy">
+              starts here.
+            </span>
+          </h2>
+          <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted-sage">
+            A few details to make your experience more personal.
+          </p>
 
-          {/* Persistent Step Navigation */}
-          <nav aria-label="Onboarding steps" className="space-y-2">
+          {/* Vertical Step Progress List */}
+          <ol className="mt-10 flex flex-col gap-5">
             {steps.map((step, idx) => {
-              const isCurrent = step.key === currentScreen;
               const isCompleted =
                 currentScreen === "complete" ||
-                (activeStepIndex > idx && activeStepIndex !== -1) ||
-                form.lastCompletedStep > idx;
-
+                (activeStepIndex >= 0 && idx < activeStepIndex);
+              const isCurrent = activeStepIndex === idx;
               return (
-                <button
-                  key={step.key}
-                  type="button"
-                  disabled={!isCompleted && !isCurrent}
-                  onClick={() => {
-                    if (isCompleted || isCurrent) {
-                      setError(null);
-                      setCurrentScreen(step.key);
-                    }
-                  }}
-                  className={`flex w-full items-center gap-3.5 rounded-lg p-3 text-left transition-colors ${
-                    isCurrent
-                      ? "bg-cream text-ink shadow-[0_2px_12px_rgba(48,37,34,0.05)]"
-                      : isCompleted
-                        ? "cursor-pointer text-ink/85 hover:bg-cream/60"
-                        : "cursor-default text-ink-muted"
-                  }`}
-                >
+                <li key={step.key} className="flex items-start gap-3.5">
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11.5px] font-semibold tabular-nums transition-colors ${
-                      isCurrent
-                        ? "bg-burgundy text-cream"
-                        : isCompleted
-                          ? "bg-olive text-cream"
-                          : "border border-sand bg-cream/70 text-ink-muted"
+                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold transition-colors ${
+                      isCompleted
+                        ? "bg-dark-forest text-pure-white"
+                        : isCurrent
+                          ? "bg-burgundy text-pure-white"
+                          : "border border-soft-sage bg-pure-white/70 text-muted-sage"
                     }`}
                   >
-                    {isCompleted && !isCurrent ? (
-                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                    {isCompleted ? (
+                      <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
                     ) : (
-                      step.numberLabel
+                      idx + 1
                     )}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-[14px] font-semibold leading-tight">
+                  <div>
+                    <p
+                      className={`text-[14px] font-semibold ${
+                        isCurrent || isCompleted
+                          ? "text-deep-charcoal"
+                          : "text-muted-sage"
+                      }`}
+                    >
                       {step.sidebarTitle}
                     </p>
-                    <p className="mt-0.5 truncate text-[12px] text-ink-secondary">
+                    <p className="text-[12.5px] text-muted-sage">
                       {step.sidebarSubtitle}
                     </p>
                   </div>
-                </button>
+                </li>
               );
             })}
-          </nav>
+          </ol>
         </div>
 
-        {/* Bottom Trainer Card */}
-        <div className="mt-8 flex items-center justify-between rounded-xl border border-sand/60 bg-cream/85 p-3.5">
-          <div className="flex items-center gap-3">
-            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-sand">
-              <Image
-                src="/images/landing/hero-creator.jpg"
-                alt={BRAND.creatorName}
-                fill
-                sizes="40px"
-                className="object-cover"
-              />
-            </div>
-            <div>
-              <p className="text-[13.5px] font-semibold leading-tight text-ink">
-                {BRAND.creatorName}
-              </p>
-              <p className="text-[11.5px] text-ink-secondary">
-                {BRAND.name} Coach
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded bg-olive-soft px-2.5 py-1 text-[11px] font-semibold text-olive">
-            <Clock className="h-3 w-3" />
-            ~1–2 min
-          </span>
-        </div>
+        <p className="font-serif text-[18px] italic text-dark-forest">
+          Progress, not perfection.
+        </p>
       </aside>
 
-      {/* MAIN COLUMN (Right on Desktop, Full-Width on Mobile) */}
-      <div className="flex min-h-dvh flex-col lg:pl-[34%]">
-        {/* COMPACT MOBILE TOP HEADER & PROGRESS BAR */}
-        <header className="sticky top-0 z-40 border-b border-sand/50 bg-cream/95 backdrop-blur-sm lg:hidden">
-          <div className="flex h-16 items-center justify-between px-5">
-            <span className="font-serif text-[22px] font-semibold tracking-[0.04em] text-burgundy">
-              {BRAND.name}
+      {/* Mobile Compact Sticky Top Progress Header */}
+      <header className="sticky top-0 z-30 border-b border-neutral-border bg-pure-white/95 px-6 py-4 backdrop-blur-sm lg:hidden">
+        <div className="flex items-center justify-between">
+          <span className="font-serif text-[22px] font-semibold text-burgundy">
+            {BRAND.name}.
+          </span>
+          {activeStepIndex >= 0 && (
+            <span className="text-[11.5px] font-semibold uppercase tracking-[1.4px] text-muted-sage tabular-nums">
+              Step {activeStepIndex + 1} of {totalSteps}
             </span>
-            <div className="flex items-center gap-3">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-burgundy tabular-nums">
-                {currentScreen === "welcome"
-                  ? "Welcome"
-                  : currentScreen === "complete"
-                    ? "All Set"
-                    : `Step ${activeStepIndex + 1} / ${totalSteps}`}
-              </span>
-              <div className="relative h-8 w-8 overflow-hidden rounded-full border border-sand">
-                <Image
-                  src="/images/landing/hero-creator.jpg"
-                  alt={BRAND.creatorName}
-                  fill
-                  sizes="32px"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="h-1 w-full bg-light-sand">
-            <div
-              className="h-1 bg-burgundy transition-all duration-300 ease-out"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-        </header>
-
-        {/* ANIMATED QUESTION VIEWPORT */}
-        <main className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-center px-5 py-10 sm:px-8 lg:py-14">
-          {/* WELCOME SCREEN */}
-          {currentScreen === "welcome" && (
-            <div
-              key="welcome"
-              className="animate-editorial-up space-y-7 text-center"
-            >
-              <span className="inline-flex items-center gap-2 rounded bg-olive-soft px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-olive">
-                WELCOME TO THE PROGRAM
-              </span>
-
-              <div>
-                <h1 className="font-serif text-[40px] font-medium leading-[1.08] text-burgundy sm:text-[50px]">
-                  Welcome,{" "}
-                  <span className="italic font-normal">{firstName}!</span>
-                </h1>
-                <p className="mt-3 font-serif text-[22px] text-ink">
-                  Let&apos;s make this journey yours.
-                </p>
-                <p className="mx-auto mt-2 max-w-[420px] text-[15px] leading-[1.65] text-ink-secondary">
-                  A few quick questions and you&apos;re ready to begin.
-                </p>
-              </div>
-
-              {/* Trainer Editorial Photo */}
-              <div className="relative mx-auto aspect-[4/3] w-full max-w-[440px] overflow-hidden rounded-xl border border-sand/60 bg-light-sand shadow-[0_8px_28px_rgba(48,37,34,0.07)]">
-                <Image
-                  src="/images/landing/hero-creator.jpg"
-                  alt="Your Dream Body coach welcoming you to the program"
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 100vw, 440px"
-                  className="object-cover object-top"
-                />
-              </div>
-
-              <div className="mx-auto max-w-[380px] space-y-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setCurrentScreen(steps[0].key)}
-                  className="group inline-flex h-[54px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-burgundy px-7 text-[15px] font-medium text-cream transition-colors hover:bg-burgundy-hover"
-                >
-                  Let&apos;s get started
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </button>
-                <p className="inline-flex items-center justify-center gap-1.5 text-[12.5px] text-ink-muted">
-                  <ShieldCheck className="h-4 w-4 text-olive" />
-                  Takes about 1–2 minutes · Saved automatically as you go
-                </p>
-              </div>
-            </div>
           )}
+        </div>
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-soft-mist">
+          <div
+            style={{ width: `${Math.max(progressPercent, 8)}%` }}
+            className="h-full rounded-full bg-burgundy transition-all duration-300 ease-out"
+          />
+        </div>
+      </header>
 
-          {/* STEP 1 — FITNESS GOAL */}
-          {currentScreen === "goal" && (
-            <div key="goal" className="animate-editorial-up">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-burgundy">
-                STEP {activeStepIndex + 1} OF {totalSteps} · YOUR GOAL
-              </p>
-              <h1 className="mt-3 font-serif text-[36px] font-medium leading-[1.1] text-burgundy sm:text-[42px]">
-                What&apos;s your{" "}
-                <span className="italic font-normal">main goal?</span>
-              </h1>
-              <p className="mt-2.5 text-[15px] leading-[1.6] text-ink-secondary">
-                Choose what matters most to you right now.
-              </p>
-
-              <div
-                role="radiogroup"
-                aria-label="Primary fitness goal"
-                className="mt-7 space-y-3"
-              >
-                {FITNESS_GOALS.map((goal) => {
-                  const selected = form.fitnessGoal === goal.value;
-                  return (
-                    <button
-                      key={goal.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() =>
-                        setForm((prev) => ({ ...prev, fitnessGoal: goal.value }))
-                      }
-                      className={`flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border p-4 text-left transition-all sm:p-5 ${
-                        selected
-                          ? "border-burgundy bg-burgundy-soft/55 ring-1 ring-burgundy"
-                          : "border-sand/65 bg-white hover:border-burgundy/45"
-                      }`}
-                    >
-                      <div>
-                        <p className="text-[15.5px] font-semibold text-ink">
-                          {goal.label}
-                        </p>
-                        <p className="mt-0.5 text-[13.5px] text-ink-secondary">
-                          {goal.description}
-                        </p>
-                      </div>
-                      <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                          selected
-                            ? "border-burgundy bg-burgundy text-cream"
-                            : "border-sand bg-cream text-transparent"
-                        }`}
-                      >
-                        <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                      </span>
-                    </button>
-                  );
-                })}
+      {/* Right Dynamic Pure White Content Panel */}
+      <main className="flex flex-1 flex-col justify-between px-6 py-8 sm:px-10 lg:px-16 lg:py-12">
+        <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center">
+          {/* Desktop thin progress bar */}
+          {activeStepIndex >= 0 && (
+            <div className="mb-8 hidden lg:block">
+              <div className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-[1.4px] text-muted-sage tabular-nums">
+                <span>
+                  Step {activeStepIndex + 1} of {totalSteps} ·{" "}
+                  {steps[activeStepIndex]?.eyebrow}
+                </span>
+                <span className="text-burgundy">{progressPercent}%</span>
               </div>
-            </div>
-          )}
-
-          {/* STEP 2 — BODY DETAILS (NO BMI / NO MEDICAL / SKIPPABLE) */}
-          {currentScreen === "body" && (
-            <div key="body" className="animate-editorial-up">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-burgundy">
-                STEP {activeStepIndex + 1} OF {totalSteps} · BODY DETAILS
-              </p>
-              <h1 className="mt-3 font-serif text-[36px] font-medium leading-[1.1] text-burgundy sm:text-[42px]">
-                Let&apos;s set your{" "}
-                <span className="italic font-normal">starting point.</span>
-              </h1>
-              <p className="mt-2.5 text-[15px] leading-[1.6] text-ink-secondary">
-                These measurements help you track your progress. You can skip
-                any field you prefer not to share.
-              </p>
-
-              <div className="mt-7 space-y-4">
-                <div className="rounded-xl border border-sand/65 bg-white p-5">
-                  <div className="flex items-center justify-between">
-                    <label
-                      htmlFor="onboarding-weight"
-                      className="text-[13.5px] font-semibold text-ink"
-                    >
-                      Current weight
-                    </label>
-                    <span className="text-[12px] text-ink-muted">Baseline</span>
-                  </div>
-                  <div className="relative mt-2.5 flex items-center">
-                    <input
-                      id="onboarding-weight"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.1"
-                      min="25"
-                      max="300"
-                      value={form.startingWeightKg}
-                      onChange={(e) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          startingWeightKg: e.target.value,
-                        }))
-                      }
-                      placeholder="e.g. 68"
-                      className="h-13 w-full rounded-md border border-sand/75 bg-cream/40 px-4 pr-14 text-[17px] font-medium tabular-nums text-ink placeholder:text-ink-muted focus:border-burgundy focus:bg-white focus:outline-none"
-                    />
-                    <span className="pointer-events-none absolute right-3.5 rounded bg-light-sand px-2.5 py-1 text-[12px] font-semibold text-ink-secondary">
-                      kg
-                    </span>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-sand/65 bg-white p-5">
-                  <div className="flex items-center justify-between">
-                    <label
-                      htmlFor="onboarding-height"
-                      className="text-[13.5px] font-semibold text-ink"
-                    >
-                      Height
-                    </label>
-                    <span className="text-[12px] text-ink-muted">Baseline</span>
-                  </div>
-                  <div className="relative mt-2.5 flex items-center">
-                    <input
-                      id="onboarding-height"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.5"
-                      min="100"
-                      max="250"
-                      value={form.heightCm}
-                      onChange={(e) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          heightCm: e.target.value,
-                        }))
-                      }
-                      placeholder="e.g. 168"
-                      className="h-13 w-full rounded-md border border-sand/75 bg-cream/40 px-4 pr-14 text-[17px] font-medium tabular-nums text-ink placeholder:text-ink-muted focus:border-burgundy focus:bg-white focus:outline-none"
-                    />
-                    <span className="pointer-events-none absolute right-3.5 rounded bg-light-sand px-2.5 py-1 text-[12px] font-semibold text-ink-secondary">
-                      cm
-                    </span>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-sand/65 bg-white p-5">
-                  <div className="flex items-center justify-between">
-                    <label
-                      htmlFor="onboarding-waist"
-                      className="text-[13.5px] font-semibold text-ink"
-                    >
-                      Waist measurement
-                    </label>
-                    <span className="rounded bg-olive-soft px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-olive">
-                      Optional
-                    </span>
-                  </div>
-                  <div className="relative mt-2.5 flex items-center">
-                    <input
-                      id="onboarding-waist"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.5"
-                      min="40"
-                      max="200"
-                      value={form.startingWaistCm}
-                      onChange={(e) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          startingWaistCm: e.target.value,
-                        }))
-                      }
-                      placeholder="e.g. 74"
-                      className="h-13 w-full rounded-md border border-sand/75 bg-cream/40 px-4 pr-14 text-[17px] font-medium tabular-nums text-ink placeholder:text-ink-muted focus:border-burgundy focus:bg-white focus:outline-none"
-                    />
-                    <span className="pointer-events-none absolute right-3.5 rounded bg-light-sand px-2.5 py-1 text-[12px] font-semibold text-ink-secondary">
-                      cm
-                    </span>
-                  </div>
-                </div>
-
-                <p className="flex items-center gap-2 pt-1 text-[12.5px] text-ink-muted">
-                  <Lock className="h-3.5 w-3.5 text-olive" />
-                  Your measurements are stored securely and only used for your
-                  personal progress history.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 3 — TRAINING EXPERIENCE */}
-          {currentScreen === "experience" && (
-            <div key="experience" className="animate-editorial-up">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-burgundy">
-                STEP {activeStepIndex + 1} OF {totalSteps} · EXPERIENCE
-              </p>
-              <h1 className="mt-3 font-serif text-[36px] font-medium leading-[1.1] text-burgundy sm:text-[42px]">
-                What&apos;s your training{" "}
-                <span className="italic font-normal">experience?</span>
-              </h1>
-              <p className="mt-2.5 text-[15px] leading-[1.6] text-ink-secondary">
-                This helps us tailor coaching cues and support your pace.
-              </p>
-
-              <div
-                role="radiogroup"
-                aria-label="Training experience level"
-                className="mt-7 space-y-3.5"
-              >
-                {EXPERIENCE_LEVELS.map((level) => {
-                  const selected = form.trainingExperience === level.value;
-                  return (
-                    <button
-                      key={level.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() =>
-                        setForm((prev) => ({
-                          ...prev,
-                          trainingExperience: level.value,
-                        }))
-                      }
-                      className={`flex w-full cursor-pointer items-start justify-between gap-4 rounded-xl border p-5 text-left transition-all ${
-                        selected
-                          ? "border-burgundy bg-burgundy-soft/55 ring-1 ring-burgundy"
-                          : "border-sand/65 bg-white hover:border-burgundy/45"
-                      }`}
-                    >
-                      <div className="flex items-start gap-4">
-                        <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md font-serif text-[18px] font-semibold ${
-                            selected
-                              ? "bg-burgundy text-cream"
-                              : "bg-light-sand text-burgundy"
-                          }`}
-                        >
-                          {level.number}
-                        </span>
-                        <div>
-                          <p className="text-[16px] font-semibold text-ink">
-                            {level.label}
-                          </p>
-                          <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">
-                            {level.description}
-                          </p>
-                          <p className="mt-2 text-[12px] font-medium text-olive">
-                            {level.note}
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        className={`mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                          selected
-                            ? "border-burgundy bg-burgundy text-cream"
-                            : "border-sand bg-cream text-transparent"
-                        }`}
-                      >
-                        <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 4 — TRAINING PREFERENCES */}
-          {currentScreen === "training" && (
-            <div key="training" className="animate-editorial-up">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-burgundy">
-                STEP {activeStepIndex + 1} OF {totalSteps} · TRAINING
-              </p>
-              <h1 className="mt-3 font-serif text-[36px] font-medium leading-[1.1] text-burgundy sm:text-[42px]">
-                Where will you{" "}
-                <span className="italic font-normal">mostly train?</span>
-              </h1>
-              <p className="mt-2.5 text-[15px] leading-[1.6] text-ink-secondary">
-                Choose your preferred space and weekly rhythm.
-              </p>
-
-              {/* Location Selector */}
-              <div
-                role="radiogroup"
-                aria-label="Preferred training location"
-                className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3"
-              >
-                {TRAINING_LOCATIONS.map((loc) => {
-                  const selected = form.trainingLocation === loc.value;
-                  const Icon =
-                    loc.value === "gym"
-                      ? Building2
-                      : loc.value === "home"
-                        ? Home
-                        : RefreshCw;
-                  return (
-                    <button
-                      key={loc.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() =>
-                        setForm((prev) => ({
-                          ...prev,
-                          trainingLocation: loc.value,
-                        }))
-                      }
-                      className={`flex cursor-pointer flex-col items-center rounded-xl border p-5 text-center transition-all ${
-                        selected
-                          ? "border-burgundy bg-burgundy-soft/55 ring-1 ring-burgundy"
-                          : "border-sand/65 bg-white hover:border-burgundy/45"
-                      }`}
-                    >
-                      <span
-                        className={`flex h-11 w-11 items-center justify-center rounded-full ${
-                          selected
-                            ? "bg-burgundy text-cream"
-                            : "bg-light-sand text-burgundy"
-                        }`}
-                      >
-                        <Icon className="h-5 w-5" strokeWidth={1.6} />
-                      </span>
-                      <span className="mt-3 text-[15px] font-semibold text-ink">
-                        {loc.label}
-                      </span>
-                      <span className="mt-1 text-[12.5px] text-ink-secondary">
-                        {loc.description}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Frequency Selector */}
-              <div className="mt-7 rounded-xl border border-sand/65 bg-white p-5 sm:p-6">
-                <p className="text-[14.5px] font-semibold text-ink">
-                  How many days per week can you train?
-                </p>
-                <p className="mt-1 text-[13px] text-ink-secondary">
-                  Consistency always beats burnout.
-                </p>
-
+              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-soft-mist">
                 <div
-                  role="radiogroup"
-                  aria-label="Training days per week"
-                  className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4"
-                >
-                  {TRAINING_FREQUENCIES.map((freq) => {
-                    const selected = form.trainingFrequency === freq.value;
+                  style={{ width: `${progressPercent}%` }}
+                  className="h-full rounded-full bg-burgundy transition-all duration-300 ease-out"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Animated Step Container */}
+          <div key={currentScreen} className="animate-editorial-up">
+            {/* WELCOME SCREEN */}
+            {currentScreen === "welcome" && (
+              <div className="flex flex-col gap-6">
+                <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-pale-sage bg-soft-mist">
+                  <Image
+                    src="/images/landing/hero-creator.jpg"
+                    alt={BRAND.creatorName}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                </div>
+                <div>
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[1.8px] text-dark-forest">
+                    WELCOME TO {BRAND.name.toUpperCase()}
+                  </p>
+                  <h1 className="mt-2 font-serif text-[38px] font-medium leading-[1.08] text-deep-charcoal sm:text-[46px]">
+                    Welcome,{" "}
+                    <span className="italic font-normal text-burgundy">
+                      {firstName}.
+                    </span>
+                  </h1>
+                  <p className="mt-3 text-[15.5px] leading-[1.65] text-muted-sage">
+                    Let&apos;s make this journey yours. A few quick questions
+                    (under 2 minutes) and your personalized dashboard will be
+                    ready.
+                  </p>
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentScreen(steps[0].key)}
+                    className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-burgundy px-7 text-[15px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover sm:w-auto"
+                  >
+                    Let&apos;s get started
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 1: GOAL + OPTIONAL WHATSAPP CONSENT */}
+            {currentScreen === "goal" && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h1 className="font-serif text-[34px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                    What&apos;s your{" "}
+                    <span className="italic font-normal text-burgundy">
+                      main goal?
+                    </span>
+                  </h1>
+                  <p className="mt-2 text-[15px] text-muted-sage">
+                    Choose what matters most to you right now.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  {FITNESS_GOALS.map((goal) => {
+                    const selected = form.fitnessGoal === goal.value;
                     return (
                       <button
-                        key={freq.value}
+                        key={goal.value}
                         type="button"
-                        role="radio"
-                        aria-checked={selected}
                         onClick={() =>
                           setForm((prev) => ({
                             ...prev,
-                            trainingFrequency: freq.value,
+                            fitnessGoal: goal.value,
                           }))
                         }
-                        className={`h-12 cursor-pointer rounded-md border text-[14px] font-semibold transition-colors ${
+                        className={`flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-4 rounded-[12px] border px-4 py-3 text-left transition-all duration-150 ${
                           selected
-                            ? "border-olive bg-olive text-cream"
-                            : "border-sand/70 bg-cream/50 text-ink hover:border-olive/60"
+                            ? "border-soft-sage bg-pale-sage"
+                            : "border-neutral-border bg-pure-white hover:bg-soft-mist"
                         }`}
                       >
-                        {freq.label}
+                        <div>
+                          <p className="text-[14.5px] font-semibold text-deep-charcoal">
+                            {goal.label}
+                          </p>
+                          <p className="text-[12.5px] text-muted-sage">
+                            {goal.description}
+                          </p>
+                        </div>
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                            selected
+                              ? "bg-dark-forest text-pure-white"
+                              : "border border-neutral-border bg-pure-white"
+                          }`}
+                        >
+                          {selected && <Check className="h-3.5 w-3.5" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Optional WhatsApp & Consent Preferences (Unchecked by Default) */}
+                <div className="rounded-[12px] border border-neutral-border bg-soft-mist/60 p-4">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[13px] font-semibold text-deep-charcoal">
+                      WhatsApp number (optional · +234)
+                    </span>
+                    <input
+                      type="tel"
+                      value={whatsappNumber}
+                      onChange={(e) => setWhatsappNumber(e.target.value)}
+                      placeholder="+234 800 000 0000"
+                      className="h-11 rounded-[10px] border border-neutral-border bg-pure-white px-3.5 text-[14.5px] text-deep-charcoal focus:border-burgundy focus:outline-none"
+                    />
+                  </label>
+                  <div className="mt-3 flex flex-col gap-2 text-[13px] text-deep-charcoal">
+                    <label className="flex cursor-pointer items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={whatsappOptIn}
+                        onChange={(e) => setWhatsappOptIn(e.target.checked)}
+                        className="h-4 w-4 accent-burgundy"
+                      />
+                      Receive optional WhatsApp coaching reminders
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={emailOptIn}
+                        onChange={(e) => setEmailOptIn(e.target.checked)}
+                        className="h-4 w-4 accent-burgundy"
+                      />
+                      Receive optional email reminders
+                    </label>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2: BODY DETAILS (OPTIONAL) */}
+            {currentScreen === "body" && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h1 className="font-serif text-[34px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                    Set your{" "}
+                    <span className="italic font-normal text-burgundy">
+                      starting point.
+                    </span>
+                  </h1>
+                  <p className="mt-2 text-[15px] text-muted-sage">
+                    Completely optional — skip anytime if you prefer. No BMI
+                    scores or clinical ratings.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[13px] font-semibold text-deep-charcoal">
+                      Current weight (kg)
+                    </span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      inputMode="decimal"
+                      value={form.startingWeightKg}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          startingWeightKg: e.target.value,
+                        }))
+                      }
+                      placeholder="Optional"
+                      className="h-12 rounded-[10px] border border-neutral-border bg-pure-white px-4 text-[15px] focus:border-burgundy focus:outline-none"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[13px] font-semibold text-deep-charcoal">
+                      Height (cm)
+                    </span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      inputMode="decimal"
+                      value={form.heightCm}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, heightCm: e.target.value }))
+                      }
+                      placeholder="Optional"
+                      className="h-12 rounded-[10px] border border-neutral-border bg-pure-white px-4 text-[15px] focus:border-burgundy focus:outline-none"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1.5 sm:col-span-2">
+                    <span className="text-[13px] font-semibold text-deep-charcoal">
+                      Waist measurement (cm · optional)
+                    </span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      inputMode="decimal"
+                      value={form.startingWaistCm}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          startingWaistCm: e.target.value,
+                        }))
+                      }
+                      placeholder="Optional"
+                      className="h-12 rounded-[10px] border border-neutral-border bg-pure-white px-4 text-[15px] focus:border-burgundy focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                <p className="inline-flex items-center gap-2 text-[12.5px] text-muted-sage">
+                  <ShieldCheck className="h-4 w-4 text-dark-forest" />
+                  Stored privately for your personal progress timeline.
+                </p>
+              </div>
+            )}
+
+            {/* STEP 3: EXPERIENCE */}
+            {currentScreen === "experience" && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h1 className="font-serif text-[34px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                    Where are you{" "}
+                    <span className="italic font-normal text-burgundy">
+                      starting?
+                    </span>
+                  </h1>
+                  <p className="mt-2 text-[15px] text-muted-sage">
+                    There&apos;s no wrong place to begin.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  {EXPERIENCE_LEVELS.map((lvl) => {
+                    const selected = form.trainingExperience === lvl.value;
+                    return (
+                      <button
+                        key={lvl.value}
+                        type="button"
+                        onClick={() =>
+                          setForm((p) => ({
+                            ...p,
+                            trainingExperience: lvl.value,
+                          }))
+                        }
+                        className={`flex min-h-[68px] w-full cursor-pointer items-center justify-between gap-4 rounded-[12px] border px-4 py-3.5 text-left transition-all ${
+                          selected
+                            ? "border-soft-sage bg-pale-sage"
+                            : "border-neutral-border bg-pure-white hover:bg-soft-mist"
+                        }`}
+                      >
+                        <div>
+                          <p className="text-[15px] font-semibold text-deep-charcoal">
+                            {lvl.label}
+                          </p>
+                          <p className="mt-0.5 text-[13px] text-muted-sage">
+                            {lvl.description}
+                          </p>
+                        </div>
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                            selected
+                              ? "bg-dark-forest text-pure-white"
+                              : "border border-neutral-border bg-pure-white"
+                          }`}
+                        >
+                          {selected && <Check className="h-3.5 w-3.5" />}
+                        </span>
                       </button>
                     );
                   })}
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* STEP 5 — STARTING PROGRESS PHOTO (OPTIONAL WEEK 0) */}
-          {currentScreen === "photo" && (
-            <div key="photo" className="animate-editorial-up">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-burgundy">
-                STEP {activeStepIndex + 1} OF {totalSteps} · YOUR PROGRESS
-              </p>
-              <h1 className="mt-3 font-serif text-[36px] font-medium leading-[1.1] text-burgundy sm:text-[42px]">
-                Every journey has a{" "}
-                <span className="italic font-normal">starting point.</span>
-              </h1>
-              <p className="mt-2.5 text-[15px] leading-[1.6] text-ink-secondary">
-                Add a starting photo so you can look back at how far you&apos;ve
-                come. This becomes your private Week 0 entry.
-              </p>
+            {/* STEP 4: ROUTINE (LOCATION + FREQUENCY) */}
+            {currentScreen === "training" && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h1 className="font-serif text-[34px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                    Make wellness{" "}
+                    <span className="italic font-normal text-burgundy">
+                      fit your life.
+                    </span>
+                  </h1>
+                  <p className="mt-2 text-[15px] text-muted-sage">
+                    Tell us where you train and how many days per week feel
+                    realistic.
+                  </p>
+                </div>
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoChange}
-                className="hidden"
-              />
+                <div className="flex flex-col gap-2.5">
+                  <span className="text-[13px] font-semibold text-deep-charcoal">
+                    Where will you mostly train?
+                  </span>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {TRAINING_LOCATIONS.map((loc) => {
+                      const selected = form.trainingLocation === loc.value;
+                      const Icon =
+                        loc.value === "gym"
+                          ? Building2
+                          : loc.value === "home"
+                            ? Home
+                            : RefreshCw;
+                      return (
+                        <button
+                          key={loc.value}
+                          type="button"
+                          onClick={() =>
+                            setForm((p) => ({
+                              ...p,
+                              trainingLocation: loc.value,
+                            }))
+                          }
+                          className={`flex min-h-[82px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] border px-3 py-3 text-center transition-all ${
+                            selected
+                              ? "border-soft-sage bg-pale-sage text-dark-forest"
+                              : "border-neutral-border bg-pure-white text-deep-charcoal hover:bg-soft-mist"
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" />
+                          <span className="text-[13.5px] font-semibold">
+                            {loc.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-              <div className="mt-7">
+                <div className="flex flex-col gap-2.5">
+                  <span className="text-[13px] font-semibold text-deep-charcoal">
+                    How many days per week can you train?
+                  </span>
+                  <div className="grid grid-cols-4 gap-2.5">
+                    {TRAINING_FREQUENCIES.map((freq) => {
+                      const selected = form.trainingFrequency === freq.value;
+                      return (
+                        <button
+                          key={freq.value}
+                          type="button"
+                          onClick={() =>
+                            setForm((p) => ({
+                              ...p,
+                              trainingFrequency: freq.value,
+                            }))
+                          }
+                          className={`h-12 cursor-pointer rounded-[10px] border text-[14px] font-semibold transition-all ${
+                            selected
+                              ? "border-burgundy bg-burgundy text-pure-white"
+                              : "border-neutral-border bg-pure-white text-deep-charcoal hover:bg-soft-mist"
+                          }`}
+                        >
+                          {freq.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 5: OPTIONAL PROGRESS PHOTO */}
+            {currentScreen === "photo" && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h1 className="font-serif text-[34px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                    Every journey has a{" "}
+                    <span className="italic font-normal text-burgundy">
+                      starting point.
+                    </span>
+                  </h1>
+                  <p className="mt-2 text-[15px] text-muted-sage">
+                    Add an optional private Week 0 photo, or skip and head
+                    straight into your dashboard.
+                  </p>
+                </div>
+
                 {form.startingPhotoKey ? (
-                  <div className="flex flex-col items-center rounded-xl border border-sand/70 bg-white p-6 text-center">
-                    <div className="relative h-60 w-48 overflow-hidden rounded-lg border border-sand/60 bg-light-sand">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={form.startingPhotoKey}
-                        alt="Starting Week 0 progress preview"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="mt-4 flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md border border-sand px-4 text-[13px] font-medium text-ink hover:border-burgundy hover:text-burgundy"
-                      >
-                        <Camera className="h-3.5 w-3.5" />
-                        Replace photo
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setForm((prev) => ({
-                            ...prev,
-                            startingPhotoKey: "",
-                          }))
-                        }
-                        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md border border-danger/30 px-4 text-[13px] font-medium text-danger hover:bg-danger-soft"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Remove
-                      </button>
-                    </div>
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-neutral-border bg-soft-mist">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={form.startingPhotoKey}
+                      alt="Starting progress preview"
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((p) => ({ ...p, startingPhotoKey: "" }))
+                      }
+                      className="absolute right-3 top-3 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-pure-white/95 px-3 text-[12.5px] font-semibold text-danger shadow-xs"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Remove
+                    </button>
                   </div>
                 ) : (
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="group flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-sand bg-white px-6 py-11 text-center transition-colors hover:border-burgundy"
+                    className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-soft-sage bg-soft-mist/60 px-6 py-10 text-center transition-colors hover:bg-pale-sage/60"
                   >
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-light-sand text-burgundy transition-transform duration-200 group-hover:scale-105">
-                      <Camera className="h-6 w-6" strokeWidth={1.6} />
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-pure-white text-burgundy">
+                      <Camera className="h-5 w-5" />
                     </span>
-                    <span className="mt-4 text-[15.5px] font-semibold text-ink">
-                      Add progress photo
-                    </span>
-                    <span className="mt-1 text-[13.5px] text-ink-secondary">
-                      Take a photo or choose from your gallery
-                    </span>
+                    <div>
+                      <p className="text-[14.5px] font-semibold text-deep-charcoal">
+                        Add progress photo (optional)
+                      </p>
+                      <p className="mt-0.5 text-[12.5px] text-muted-sage">
+                        Take a photo or choose from your gallery
+                      </p>
+                    </div>
                   </button>
                 )}
 
-                <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-olive/20 bg-olive-soft/65 p-4 text-[13px] leading-relaxed text-ink/85">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-olive" />
-                  <p>
-                    Your progress photos are private. They won&apos;t be shared
-                    publicly or with the coach without your permission.
-                  </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoUpload}
+                  className="sr-only"
+                />
+
+                <p className="inline-flex items-start gap-2 rounded-xl bg-pale-sage/75 p-3.5 text-[12.5px] text-deep-charcoal">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-dark-forest" />
+                  Your progress photos are private and never shared publicly.
+                </p>
+              </div>
+            )}
+
+            {/* COMPLETION SCREEN */}
+            {currentScreen === "complete" && (
+              <div className="flex flex-col items-center py-6 text-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-pale-sage text-dark-forest">
+                  <Check className="h-7 w-7" strokeWidth={2.3} />
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* COMPLETION SCREEN */}
-          {currentScreen === "complete" && (
-            <div
-              key="complete"
-              className="animate-editorial-up space-y-6 text-center"
-            >
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-olive text-cream">
-                <Sparkles className="h-7 w-7" strokeWidth={1.6} />
-              </div>
-
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.22em] text-olive">
-                  ONBOARDING COMPLETE
-                </p>
-                <h1 className="mt-3 font-serif text-[42px] font-medium leading-[1.08] text-burgundy sm:text-[52px]">
-                  You&apos;re all{" "}
-                  <span className="italic font-normal">set!</span>
+                <h1 className="mt-6 font-serif text-[38px] font-medium leading-tight text-deep-charcoal sm:text-[44px]">
+                  You&apos;re ready,{" "}
+                  <span className="italic font-normal text-burgundy">
+                    {firstName}.
+                  </span>
                 </h1>
-                <p className="mt-3 font-serif text-[23px] text-ink">
-                  Your journey starts today.
+                <p className="mt-2.5 max-w-md text-[15.5px] leading-relaxed text-muted-sage">
+                  Your wellness journey starts today. Train at your pace, stay
+                  consistent, and celebrate your progress.
                 </p>
-                <p className="mx-auto mt-2 max-w-[420px] text-[15px] leading-[1.7] text-ink-secondary">
-                  Train at your pace. Stay consistent. Celebrate your progress.
-                </p>
-              </div>
 
-              <div className="mx-auto max-w-[360px] pt-3">
+                <div className="mt-7 w-full rounded-2xl bg-pale-sage p-5 text-left">
+                  <p className="text-[11px] font-semibold uppercase tracking-[1.4px] text-dark-forest">
+                    YOUR PERSONALIZED SETUP
+                  </p>
+                  <div className="mt-2.5 space-y-1.5 text-[14px] text-deep-charcoal">
+                    {form.fitnessGoal && (
+                      <p>
+                        <strong>Focus:</strong> {form.fitnessGoal}
+                      </p>
+                    )}
+                    {form.trainingFrequency && (
+                      <p>
+                        <strong>Weekly rhythm:</strong>{" "}
+                        {form.trainingFrequency.replace("_", " ")} / week
+                      </p>
+                    )}
+                  </div>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => {
                     router.push("/app");
                     router.refresh();
                   }}
-                  className="group inline-flex h-[54px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-burgundy px-7 text-[15px] font-medium text-cream transition-colors hover:bg-burgundy-hover"
+                  className="mt-8 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-burgundy px-8 text-[15px] font-semibold text-pure-white hover:bg-burgundy-hover"
                 >
                   Go to my dashboard
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
-          {/* INLINE ERROR */}
           {error && (
-            <div
+            <p
               role="alert"
-              className="mt-5 rounded-md border border-danger/30 bg-danger-soft px-4 py-3 text-[13.5px] text-danger"
+              className="mt-5 rounded-[10px] bg-danger-soft px-4 py-3 text-[13.5px] font-medium text-danger"
             >
               {error}
-            </div>
+            </p>
           )}
+        </div>
 
-          {/* PERSISTENT FOOTER CONTROLS FOR QUESTION STEPS */}
-          {currentScreen !== "welcome" && currentScreen !== "complete" && (
-            <div className="mt-9 flex flex-col-reverse gap-3 border-t border-sand/50 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={goBack}
-                className="inline-flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-sand/80 px-5 text-[14px] font-medium text-ink-secondary transition-colors hover:border-burgundy hover:text-burgundy disabled:opacity-50"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back
-              </button>
+        {/* Sticky Bottom Controls (Mobile-Friendly Safe Area) */}
+        {activeStepIndex >= 0 && (
+          <div className="sticky bottom-0 mx-auto mt-8 flex w-full max-w-[520px] items-center justify-between gap-3 border-t border-neutral-border bg-pure-white/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-sm">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={goBack}
+              className="inline-flex h-12 cursor-pointer items-center gap-1.5 rounded-[10px] border border-neutral-border px-5 text-[14px] font-semibold text-deep-charcoal hover:bg-soft-mist disabled:opacity-50"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </button>
 
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                {(currentScreen === "body" ||
-                  currentScreen === "photo" ||
-                  (currentScreen === "goal" && track === "cookbook")) && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => advanceFromCurrentStep({ skip: true })}
-                    className="inline-flex h-12 cursor-pointer items-center justify-center px-5 text-[14px] font-medium text-ink-secondary transition-colors hover:text-burgundy disabled:opacity-50"
-                  >
-                    Skip for now
-                  </button>
-                )}
-
+            <div className="flex items-center gap-2.5">
+              {isOptionalStep && (
                 <button
                   type="button"
-                  disabled={!canContinue}
-                  onClick={() => advanceFromCurrentStep()}
-                  className="group inline-flex h-[52px] cursor-pointer items-center justify-center gap-2 rounded-md bg-burgundy px-7 text-[15px] font-medium text-cream transition-colors hover:bg-burgundy-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={saving}
+                  onClick={() => advanceFromCurrentStep({ skip: true })}
+                  className="h-12 cursor-pointer px-3 text-[13.5px] font-semibold text-muted-sage hover:text-deep-charcoal"
                 >
-                  {saving ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Saving...
-                    </>
-                  ) : activeStepIndex === totalSteps - 1 ? (
-                    <>
-                      Finish setup
-                      <Check className="h-4 w-4" />
-                    </>
-                  ) : (
-                    <>
-                      Continue
-                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </>
-                  )}
+                  Skip
                 </button>
-              </div>
+              )}
+              <button
+                type="button"
+                disabled={saving || !canContinue}
+                onClick={() => advanceFromCurrentStep()}
+                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-[10px] bg-burgundy px-6 text-[14px] font-semibold text-pure-white hover:bg-burgundy-hover disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {saving ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : activeStepIndex === totalSteps - 1 ? (
+                  <>
+                    Finish setup
+                    <Check className="h-4 w-4" />
+                  </>
+                ) : (
+                  <>
+                    Continue
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </button>
             </div>
-          )}
-        </main>
-      </div>
+          </div>
+        )}
+      </main>
     </div>
   );
 }
