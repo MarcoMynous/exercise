@@ -23,49 +23,48 @@ export default async function ProfilePage() {
   ]);
 
   return (
-    <div className="space-y-7">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-burgundy">
+        <div className="flex flex-col gap-1">
+          <span className="text-[12px] font-semibold uppercase tracking-[1.5px] text-muted-sage">
             PROFILE &amp; ACCESS
-          </p>
-          <h2 className="mt-1 font-serif text-[36px] font-medium leading-tight text-ink">
-            Account{" "}
-            <span className="italic font-normal text-burgundy">Details</span>
-          </h2>
+          </span>
+          <h1 className="font-serif text-[34px] font-medium leading-tight text-deep-charcoal sm:text-[40px]">
+            Account Details
+          </h1>
         </div>
         <SignOutButton />
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-xl border border-sand/60 bg-white p-6 space-y-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+        <div className="space-y-2.5 rounded-2xl border border-neutral-border bg-pure-white p-6">
+          <p className="text-[11.5px] font-semibold uppercase tracking-[1.5px] text-muted-sage">
             MEMBER IDENTITY
           </p>
-          <p className="font-serif text-[26px] font-medium text-ink">
+          <p className="font-serif text-[26px] font-medium text-deep-charcoal">
             {dbUser?.name || "Member"}
           </p>
-          <p className="text-[14.5px] text-ink-secondary">{dbUser?.email}</p>
-          <span className="inline-block rounded bg-olive-soft px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-olive">
+          <p className="text-[14px] text-muted-sage">{dbUser?.email}</p>
+          <span className="inline-block rounded-full bg-pale-sage px-3 py-1 text-[12px] font-medium text-dark-forest">
             Role: {dbUser?.role || "member"}
           </span>
         </div>
 
-        <div className="rounded-xl border border-sand/60 bg-white p-6 space-y-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+        <div className="space-y-2.5 rounded-2xl border border-neutral-border bg-pure-white p-6">
+          <p className="text-[11.5px] font-semibold uppercase tracking-[1.5px] text-muted-sage">
             ONBOARDING PREFERENCES
           </p>
-          <p className="text-[14.5px] text-ink">
+          <p className="text-[14px] text-deep-charcoal">
             <strong>Goal:</strong> {profile?.fitnessGoal || "Not set"}
           </p>
-          <p className="text-[14.5px] text-ink capitalize">
+          <p className="text-[14px] capitalize text-deep-charcoal">
             <strong>Experience:</strong>{" "}
             {profile?.trainingExperience || "Not set"}
           </p>
-          <p className="text-[14.5px] text-ink capitalize">
+          <p className="text-[14px] capitalize text-deep-charcoal">
             <strong>Location:</strong> {profile?.trainingLocation || "Not set"}
           </p>
-          <p className="text-[14.5px] text-ink">
+          <p className="text-[14px] text-deep-charcoal">
             <strong>Weekly Frequency:</strong>{" "}
             {profile?.trainingFrequency?.replace("_", " ") || "Not set"}
           </p>

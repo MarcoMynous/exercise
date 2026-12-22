@@ -2,12 +2,23 @@
   /* Master Design System — Burgundy, Cream & Olive Luxury Wellness */
   --color-cream: #FFF8F0;
   --color-burgundy: #722F43;
-  --color-burgundy-hover: #5B2334;
+  --color-burgundy-hover: #581A2E;
   --color-burgundy-soft: #F5E9EC;
+  --color-burgundy-tint: #F3E8EC;
   --color-sand: #C9A88A;
   --color-light-sand: #F0E4D8;
   --color-olive: #3F4D3A;
   --color-olive-soft: #E9EDE7;
+
+  /* Member Dashboard Editorial Tokens (Pure White + Pale Sage + Burgundy) */
+  --color-pure-white: #FFFFFF;
+  --color-soft-sage: #A8B5A2;
+  --color-pale-sage: #EAF0E7;
+  --color-soft-mist: #F3F5F1;
+  --color-deep-charcoal: #252B25;
+  --color-muted-sage: #626B61;
+  --color-dark-forest: #35483B;
+  --color-neutral-border: #E3E8E0;
 
   /* Surfaces & Ink */
   --color-surface: #FFFFFF;
@@ -19,11 +30,11 @@
 
   /* Borders & Semantic */
   --color-border-subtle: #E2D4C5;
-  --color-success: #3F4D3A;
-  --color-success-soft: #E9EDE7;
+  --color-success: #35483B;
+  --color-success-soft: #EAF0E7;
   --color-warning: #9C6327;
   --color-warning-soft: #F7ECE0;
-  --color-danger: #9E2A2B;
+  --color-danger: #BA1A1A;
   --color-danger-soft: #F8E9E9;
   --color-info: #4A5D73;
   --color-info-soft: #ECF1F6;

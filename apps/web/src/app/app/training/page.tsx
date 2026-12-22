@@ -3,38 +3,37 @@ import { ArrowRight, Dumbbell } from "lucide-react";
 
 export default function TrainingPage() {
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-burgundy">
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-1">
+        <span className="text-[12px] font-semibold uppercase tracking-[1.5px] text-muted-sage">
           TRAINING
-        </p>
-        <h2 className="mt-1 font-serif text-[36px] font-medium leading-tight text-ink">
-          Your Workouts &amp;{" "}
-          <span className="italic font-normal text-burgundy">Programs</span>
-        </h2>
-        <p className="mt-2 text-[15px] text-ink-secondary">
+        </span>
+        <h1 className="font-serif text-[34px] font-medium leading-tight text-deep-charcoal sm:text-[40px]">
+          Your Workouts &amp; Programs
+        </h1>
+        <p className="text-[15.5px] text-muted-sage">
           Personal Coaching assignments and enrolled Dream Body cohorts appear
           here.
         </p>
       </div>
 
-      <div className="rounded-xl border border-sand/60 bg-white p-7">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-light-sand text-burgundy">
+      <div className="rounded-2xl border border-neutral-border bg-pure-white p-7">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-pale-sage text-dark-forest">
           <Dumbbell className="h-5 w-5" strokeWidth={1.7} />
         </div>
-        <h3 className="mt-4 font-serif text-[26px] font-medium text-ink">
+        <h2 className="mt-4 font-serif text-[26px] font-medium text-deep-charcoal">
           Training library ready for your active plan
-        </h3>
-        <p className="mt-2 max-w-lg text-[14.5px] leading-relaxed text-ink-secondary">
+        </h2>
+        <p className="mt-2 max-w-lg text-[14.5px] leading-relaxed text-muted-sage">
           Once Paystack checkout and Admin program publishing are wired, your
           week-by-week workouts, looping exercise demo videos, sets, reps, and
           rest timers will live right here.
         </p>
         <Link
           href="/app"
-          className="mt-5 inline-flex items-center gap-2 text-[14px] font-semibold text-burgundy hover:underline"
+          className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-burgundy hover:text-burgundy-hover"
         >
-          Back to Dashboard
+          Back to Home
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

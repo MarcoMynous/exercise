@@ -1,9 +1,9 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { eq } from "@atelier/db";
-import { db, user } from "@atelier/db";
+import { and, db, entitlements, eq, user } from "@atelier/db";
 import { auth } from "@/lib/auth";
-import { MemberShell } from "@/components/member/MemberShell";
+import { resolveAccessTrack } from "@/lib/onboarding";
+import { MemberShell } from "@/components/member/shell/MemberShell";
 
 export default async function MemberAppLayout({
   children,
@@ -18,23 +18,42 @@ export default async function MemberAppLayout({
     redirect("/sign-in");
   }
 
-  const [dbUser] = await db
-    .select({
-      name: user.name,
-      email: user.email,
-    })
-    .from(user)
-    .where(eq(user.id, session.user.id))
-    .limit(1);
+  const [[dbUser], activeEntitlements] = await Promise.all([
+    db
+      .select({
+        name: user.name,
+        email: user.email,
+      })
+      .from(user)
+      .where(eq(user.id, session.user.id))
+      .limit(1),
+    db
+      .select({ type: entitlements.type })
+      .from(entitlements)
+      .where(
+        and(
+          eq(entitlements.userId, session.user.id),
+          eq(entitlements.status, "active")
+        )
+      ),
+  ]);
 
-  const fullName = dbUser?.name?.trim() || session.user.email.split("@")[0] || "Member";
-  const firstName = fullName.split(" ")[0] || "Member";
+  const fullName =
+    dbUser?.name?.trim() || session.user.email.split("@")[0] || "Member";
+
+  const track = resolveAccessTrack(activeEntitlements.map((e) => e.type));
+  const accessSummary =
+    track === "bundle"
+      ? "Training + Cookbook"
+      : track === "cookbook"
+        ? "Cookbook Member"
+        : "Dream Body Member";
 
   return (
     <MemberShell
-      firstName={firstName}
       fullName={fullName}
       email={dbUser?.email ?? session.user.email}
+      accessSummary={accessSummary}
     >
       {children}
     </MemberShell>
