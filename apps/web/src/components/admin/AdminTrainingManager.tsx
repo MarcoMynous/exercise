@@ -3,7 +3,12 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, Film, Plus, Settings2, Users, X } from "lucide-react";
+import { Check, Film, Layers, Plus, Settings2, Users, X } from "lucide-react";
+import {
+  ProgramBuilderModal,
+  type BuilderMediaOption,
+  type BuilderWorkoutDTO,
+} from "./ProgramBuilderModal";
 
 export interface AdminProgramDTO {
   id: string;
@@ -22,23 +27,14 @@ export interface AdminProgramDTO {
   workoutCount: number;
 }
 
-export interface AdminWorkoutSummary {
-  id: string;
-  programTitle: string;
-  weekNumber: number;
-  dayNumber: number;
-  title: string;
-  durationMinutes: number;
-  exerciseCount: number;
-  figureImage: string;
-}
-
 export function AdminTrainingManager({
   programs,
   workouts,
+  mediaOptions,
 }: {
   programs: AdminProgramDTO[];
-  workouts: AdminWorkoutSummary[];
+  workouts: BuilderWorkoutDTO[];
+  mediaOptions: BuilderMediaOption[];
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<
@@ -46,6 +42,8 @@ export function AdminTrainingManager({
   >("programs");
 
   const [editing, setEditing] = useState<AdminProgramDTO | null>(null);
+  const [buildingProgram, setBuildingProgram] =
+    useState<AdminProgramDTO | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -235,17 +233,22 @@ export function AdminTrainingManager({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-neutral-border px-5 py-3.5">
-                <span className="truncate text-[11.5px] font-mono text-muted-sage">
-                  {prog.introVideoUrl}
-                </span>
+              <div className="flex items-center justify-between gap-3 border-t border-neutral-border px-5 py-3.5">
+                <button
+                  type="button"
+                  onClick={() => setBuildingProgram(prog)}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-pale-sage px-3 py-1.5 text-[12.5px] font-semibold text-dark-forest hover:opacity-90"
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  Workout Builder
+                </button>
                 <button
                   type="button"
                   onClick={() => setEditing(prog)}
                   className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-burgundy hover:underline"
                 >
                   <Settings2 className="h-3.5 w-3.5" />
-                  Manage →
+                  Settings →
                 </button>
               </div>
             </div>
@@ -328,20 +331,25 @@ export function AdminTrainingManager({
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-border">
-              {workouts.slice(0, 20).map((w) => (
-                <tr key={w.id} className="hover:bg-soft-mist/40">
-                  <td className="px-4 py-3 font-semibold text-deep-charcoal">
-                    {w.title}
-                  </td>
-                  <td className="px-4 py-3 text-muted-sage">{w.programTitle}</td>
-                  <td className="px-4 py-3 tabular-nums text-muted-sage">
-                    W{w.weekNumber} · Day {w.dayNumber}
-                  </td>
-                  <td className="px-4 py-3 tabular-nums text-deep-charcoal">
-                    {w.durationMinutes} min ({w.exerciseCount} exercises)
-                  </td>
-                </tr>
-              ))}
+              {workouts
+                .filter((w) => !w.isRestDay)
+                .slice(0, 20)
+                .map((w) => (
+                  <tr key={w.id} className="hover:bg-soft-mist/40">
+                    <td className="px-4 py-3 font-semibold text-deep-charcoal">
+                      {w.title}
+                    </td>
+                    <td className="px-4 py-3 text-muted-sage">
+                      {w.programTitle}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums text-muted-sage">
+                      W{w.weekNumber} · Day {w.dayNumber}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums text-deep-charcoal">
+                      {w.durationMinutes} min ({w.exercises.length} exercises)
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
@@ -375,6 +383,16 @@ export function AdminTrainingManager({
             </div>
           ))}
         </div>
+      )}
+
+      {/* Interactive Program & Workout Builder Modal */}
+      {buildingProgram && (
+        <ProgramBuilderModal
+          program={buildingProgram}
+          workouts={workouts}
+          mediaOptions={mediaOptions}
+          onClose={() => setBuildingProgram(null)}
+        />
       )}
 
       {/* Edit Program Modal */}

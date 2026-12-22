@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { businessSettings, db } from "@atelier/db";
@@ -51,6 +52,10 @@ export async function PATCH(request: Request) {
     targetId: parsed.data.key,
     details: `Updated settings group "${parsed.data.key}"`,
   });
+
+  if (parsed.data.key === "landing_content") {
+    revalidatePath("/");
+  }
 
   return NextResponse.json({ ok: true, setting: saved });
 }

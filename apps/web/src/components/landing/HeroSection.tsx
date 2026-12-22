@@ -14,7 +14,17 @@ const HERO_BENEFITS = [
   { icon: TrendingUp, label: "Progress tracking" },
 ] as const;
 
-export function HeroSection() {
+export function HeroSection({
+  heroHeadline,
+  heroSubcopy,
+}: {
+  heroHeadline?: string;
+  heroSubcopy?: string;
+}) {
+  const customHeadline =
+    heroHeadline && heroHeadline !== "Build the body. Build the confidence."
+      ? heroHeadline
+      : null;
   return (
     <section id="home" className="relative overflow-hidden bg-cream">
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:min-h-[700px] lg:grid-cols-12">
@@ -41,14 +51,21 @@ export function HeroSection() {
           </p>
 
           <h1 className="animate-editorial-up mt-5 font-serif text-[46px] font-medium leading-[1.04] tracking-[-0.015em] text-burgundy sm:text-[58px] lg:text-[74px] xl:text-[82px]">
-            Build the body.
-            <br />
-            Build the <span className="italic font-normal">confidence.</span>
+            {customHeadline ? (
+              customHeadline
+            ) : (
+              <>
+                Build the body.
+                <br />
+                Build the{" "}
+                <span className="italic font-normal">confidence.</span>
+              </>
+            )}
           </h1>
 
           <p className="animate-editorial-up-delay-1 mt-6 max-w-[490px] text-[16px] leading-[1.65] text-ink/85 sm:text-[17px]">
-            Intentional training, nourishing recipes and personal guidance for a
-            stronger, healthier and more confident you.
+            {heroSubcopy ||
+              "Intentional training, nourishing recipes and personal guidance for a stronger, healthier and more confident you."}
           </p>
 
           {/* Primary & Secondary Actions */}

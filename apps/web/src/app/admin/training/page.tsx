@@ -1,6 +1,8 @@
 import {
   asc,
   db,
+  desc,
+  mediaAssets,
   programEnrollments,
   programWorkouts,
   trainingPrograms,
@@ -8,13 +10,14 @@ import {
 import { AdminTrainingManager } from "@/components/admin/AdminTrainingManager";
 
 export default async function AdminTrainingPage() {
-  const [programs, enrollments, workouts] = await Promise.all([
+  const [programs, enrollments, workouts, assets] = await Promise.all([
     db.select().from(trainingPrograms).orderBy(asc(trainingPrograms.sortOrder)),
     db.select({ programId: programEnrollments.programId }).from(programEnrollments),
     db
       .select()
       .from(programWorkouts)
       .orderBy(asc(programWorkouts.weekNumber), asc(programWorkouts.dayNumber)),
+    db.select().from(mediaAssets).orderBy(desc(mediaAssets.createdAt)),
   ]);
 
   const progTitleMap = new Map(programs.map((p) => [p.id, p.title]));
@@ -37,18 +40,28 @@ export default async function AdminTrainingPage() {
         enrolledCount: enrollments.filter((e) => e.programId === p.id).length,
         workoutCount: workouts.filter((w) => w.programId === p.id).length,
       }))}
-      workouts={workouts
-        .filter((w) => !w.isRestDay)
-        .map((w) => ({
-          id: w.id,
-          programTitle: progTitleMap.get(w.programId) || "Program",
-          weekNumber: w.weekNumber,
-          dayNumber: w.dayNumber,
-          title: w.title,
-          durationMinutes: w.durationMinutes,
-          exerciseCount: (w.exercises ?? []).length,
-          figureImage: w.figureImage,
-        }))}
+      workouts={workouts.map((w) => ({
+        id: w.id,
+        programId: w.programId,
+        programTitle: progTitleMap.get(w.programId) || "Program",
+        weekNumber: w.weekNumber,
+        dayNumber: w.dayNumber,
+        title: w.title,
+        durationMinutes: w.durationMinutes,
+        difficulty: w.difficulty,
+        equipment: w.equipment,
+        isRestDay: w.isRestDay,
+        description: w.description,
+        videoUrl: w.videoUrl,
+        figureImage: w.figureImage,
+        exercises: w.exercises ?? [],
+      }))}
+      mediaOptions={assets.map((a) => ({
+        id: a.id,
+        title: a.title,
+        assetType: a.assetType === "video" ? "video" : "image",
+        url: a.url,
+      }))}
     />
   );
 }

@@ -15,13 +15,22 @@ import { FaqSection } from "./FaqSection";
 import { FinalCtaSection } from "./FinalCtaSection";
 import { Footer } from "./Footer";
 
-export function LandingPage() {
+export function LandingPage({
+  heroHeadline,
+  heroSubcopy,
+}: {
+  heroHeadline?: string;
+  heroSubcopy?: string;
+}) {
   return (
     <CheckoutProvider>
       <div className="min-h-screen bg-cream text-ink">
         <Navbar />
         <main>
-          <HeroSection />
+          <HeroSection
+            heroHeadline={heroHeadline}
+            heroSubcopy={heroSubcopy}
+          />
           <BrandPhilosophy />
           <JourneySection />
           <PersonalCoachingSection />
