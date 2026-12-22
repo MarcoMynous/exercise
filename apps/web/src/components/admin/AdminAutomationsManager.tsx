@@ -30,6 +30,38 @@ export function AdminAutomationsManager({
   const [scheduleLabel, setScheduleLabel] = useState("Daily at 9:00 AM");
   const [templateBody, setTemplateBody] = useState("");
   const [saving, setSaving] = useState(false);
+  const [runningJob, setRunningJob] = useState<null | "digest" | "reminders">(null);
+  const [jobNotice, setJobNotice] = useState<string | null>(null);
+
+  const triggerManualJob = async (job: "digest" | "reminders") => {
+    setRunningJob(job);
+    setJobNotice(null);
+    try {
+      const endpoint =
+        job === "digest" ? "/api/cron/daily-digest" : "/api/cron/reminders";
+      const res = await fetch(endpoint, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Could not execute scheduled job.");
+      }
+      if (job === "digest") {
+        setJobNotice(
+          `Daily Business Digest sent to ${data.sentTo} (${data.checkInsAwaitingReview} check-ins awaiting review).`
+        );
+      } else {
+        setJobNotice(
+          `Automated reminders run completed: ${data.dispatched} sent, ${data.skipped} skipped.`
+        );
+      }
+      router.refresh();
+    } catch (err) {
+      setJobNotice(
+        err instanceof Error ? err.message : "Failed to run cron job."
+      );
+    } finally {
+      setRunningJob(null);
+    }
+  };
 
   const activeCount = rules.filter((r) => r.isActive).length;
 
@@ -133,19 +165,48 @@ export function AdminAutomationsManager({
         ))}
       </div>
 
-      {/* Daily Admin Digest Preview */}
+      {/* Daily Admin Digest Preview + Instant Trigger */}
       <section className="rounded-2xl bg-pale-sage p-6">
-        <span className="text-[11.5px] font-semibold uppercase tracking-[1.4px] text-burgundy">
-          YOUR DAILY BUSINESS DIGEST (7:30 AM WAT)
-        </span>
-        <h2 className="mt-1 font-serif text-[26px] font-medium text-deep-charcoal">
-          Good morning, Coach.
-        </h2>
-        <p className="mt-1 max-w-xl text-[14px] text-deep-charcoal/85">
-          Every morning, the platform summarizes yesterday&apos;s verified sales,
-          new registrations, and check-ins awaiting review — without ever
-          exposing private member measurements or photos inside email.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="text-[11.5px] font-semibold uppercase tracking-[1.4px] text-burgundy">
+              VERCEL CRON · DAILY AT 7:30 AM WAT
+            </span>
+            <h2 className="mt-1 font-serif text-[26px] font-medium text-deep-charcoal">
+              Good morning, Coach.
+            </h2>
+            <p className="mt-1 max-w-xl text-[14px] text-deep-charcoal/85">
+              Every morning, Vercel Cron summarizes yesterday&apos;s verified
+              sales, new registrations, and check-ins awaiting review — without
+              ever exposing private member measurements or photos inside email.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              disabled={runningJob !== null}
+              onClick={() => triggerManualJob("digest")}
+              className="inline-flex h-10 cursor-pointer items-center rounded-[9px] bg-burgundy px-4 text-[13px] font-semibold text-pure-white hover:bg-burgundy-hover disabled:opacity-60"
+            >
+              {runningJob === "digest" ? "Sending..." : "Send Digest Now"}
+            </button>
+            <button
+              type="button"
+              disabled={runningJob !== null}
+              onClick={() => triggerManualJob("reminders")}
+              className="inline-flex h-10 cursor-pointer items-center rounded-[9px] border border-soft-sage bg-pure-white px-4 text-[13px] font-semibold text-deep-charcoal hover:bg-soft-mist disabled:opacity-60"
+            >
+              {runningJob === "reminders" ? "Running..." : "Run Reminders Now"}
+            </button>
+          </div>
+        </div>
+
+        {jobNotice && (
+          <p className="mt-4 rounded-xl bg-pure-white/90 px-4 py-3 text-[13px] font-medium text-dark-forest">
+            {jobNotice}
+          </p>
+        )}
       </section>
 
       {/* New Rule Modal */}
