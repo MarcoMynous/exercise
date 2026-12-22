@@ -17,8 +17,18 @@ import {
 import type { WorkoutItem } from "@/lib/member-data";
 import { SuccessState } from "@/components/member/shared/SuccessState";
 
-export function WorkoutPlayer({ workout }: { workout: WorkoutItem }) {
+export function WorkoutPlayer({
+  workout,
+  dbWorkoutId,
+  videoUrl,
+}: {
+  workout: WorkoutItem;
+  dbWorkoutId?: string;
+  videoUrl?: string;
+}) {
   const [exerciseIdx, setExerciseIdx] = useState(0);
+  const [showVideo, setShowVideo] = useState(false);
+  const [completing, setCompleting] = useState(false);
   const [completedSets, setCompletedSets] = useState<Record<string, boolean[]>>(
     () =>
       Object.fromEntries(
@@ -133,19 +143,41 @@ export function WorkoutPlayer({ workout }: { workout: WorkoutItem }) {
 
       {/* Main Exercise Content */}
       <main className="mx-auto flex w-full max-w-[780px] flex-1 flex-col gap-6 px-5 py-6">
-        {/* Exercise Demo Visual */}
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-soft-mist">
-          <Image
-            src={currentExercise.image}
-            alt={currentExercise.name}
-            fill
-            priority
-            sizes="(max-width: 780px) 100vw, 780px"
-            className="object-cover object-top"
-          />
-          <span className="absolute bottom-3.5 left-3.5 rounded-full bg-pure-white/95 px-3 py-1 text-[11.5px] font-semibold text-deep-charcoal">
-            Demo loop ready (Cloudflare R2 video slot)
-          </span>
+        {/* Exercise Demo Visual — Stylized Figure or Walkthrough Video */}
+        <div className="flex flex-col gap-2.5">
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-pale-sage">
+            {showVideo && videoUrl ? (
+              <video
+                src={videoUrl}
+                poster={currentExercise.image}
+                controls
+                playsInline
+                autoPlay
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Image
+                src={currentExercise.image}
+                alt={currentExercise.name}
+                fill
+                priority
+                sizes="(max-width: 780px) 100vw, 780px"
+                className="object-cover"
+              />
+            )}
+          </div>
+          {videoUrl && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowVideo((v) => !v)}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-border bg-pure-white px-3.5 text-[12.5px] font-semibold text-deep-charcoal hover:bg-soft-mist"
+              >
+                <Play className="h-3.5 w-3.5 text-burgundy" />
+                {showVideo ? "Show Figure Guide" : "Watch Video Walkthrough"}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Exercise Title & Sets/Reps */}
@@ -277,10 +309,22 @@ export function WorkoutPlayer({ workout }: { workout: WorkoutItem }) {
           ) : (
             <button
               type="button"
-              onClick={() => setFinished(true)}
-              className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-burgundy px-7 text-[14px] font-semibold text-pure-white hover:bg-burgundy-hover"
+              disabled={completing}
+              onClick={async () => {
+                setCompleting(true);
+                if (dbWorkoutId) {
+                  await fetch("/api/training/complete", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ workoutId: dbWorkoutId }),
+                  }).catch(() => {});
+                }
+                setCompleting(false);
+                setFinished(true);
+              }}
+              className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-burgundy px-7 text-[14px] font-semibold text-pure-white hover:bg-burgundy-hover disabled:opacity-60"
             >
-              Complete Workout
+              {completing ? "Saving..." : "Complete Workout"}
               <Check className="h-4 w-4" />
             </button>
           )}

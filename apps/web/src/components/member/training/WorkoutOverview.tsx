@@ -3,7 +3,13 @@ import Link from "next/link";
 import { ArrowLeft, Dumbbell, Play, Timer } from "lucide-react";
 import type { WorkoutItem } from "@/lib/member-data";
 
-export function WorkoutOverview({ workout }: { workout: WorkoutItem }) {
+export function WorkoutOverview({
+  workout,
+  videoUrl,
+}: {
+  workout: WorkoutItem;
+  videoUrl?: string;
+}) {
   return (
     <div className="flex flex-col gap-8">
       <Link
@@ -63,6 +69,25 @@ export function WorkoutOverview({ workout }: { workout: WorkoutItem }) {
           </div>
         </div>
       </div>
+
+      {/* Walkthrough Video (Admin-managed default video) */}
+      {videoUrl && (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-serif text-[24px] font-medium text-deep-charcoal">
+            Session walkthrough video
+          </h2>
+          <div className="overflow-hidden rounded-2xl border border-neutral-border bg-deep-charcoal">
+            <video
+              src={videoUrl}
+              poster={workout.image}
+              controls
+              playsInline
+              preload="metadata"
+              className="aspect-video w-full object-cover"
+            />
+          </div>
+        </section>
+      )}
 
       {/* Complete Exercise List */}
       <section className="flex flex-col gap-4">
