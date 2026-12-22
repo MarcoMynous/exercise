@@ -19,18 +19,18 @@ export default async function CheckEmailPage({
   const email = typeof params.email === "string" ? params.email.trim() : "";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-cream text-ink">
+    <div className="flex min-h-dvh flex-col bg-soft-mist text-deep-charcoal">
       {/* Minimal Top Bar */}
       <header className="mx-auto flex h-20 w-full max-w-[1280px] items-center justify-between px-5 sm:px-6 lg:px-16">
         <Link
           href="/"
-          className="font-serif text-[25px] font-semibold tracking-[0.04em] text-burgundy transition-opacity hover:opacity-80"
+          className="font-serif text-[25px] font-semibold tracking-[0.02em] text-burgundy transition-opacity hover:opacity-80"
         >
-          {BRAND.name}
+          {BRAND.name}.
         </Link>
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-secondary transition-colors hover:text-burgundy"
+          className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted-sage transition-colors hover:text-burgundy"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Home
@@ -40,22 +40,23 @@ export default async function CheckEmailPage({
       {/* Centered Confirmation Card */}
       <main className="flex flex-1 items-center justify-center px-5 pb-16 pt-6 sm:px-6">
         <div className="animate-editorial-up w-full max-w-[480px]">
-          <div className="rounded-xl border border-sand/65 bg-white p-7 text-center shadow-[0_8px_30px_rgba(48,37,34,0.05)] sm:p-10">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-olive-soft text-olive">
+          <div className="rounded-2xl border border-neutral-border bg-pure-white p-7 text-center shadow-xs sm:p-10">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-pale-sage text-dark-forest">
               <MailCheck className="h-6 w-6" strokeWidth={1.7} />
             </div>
 
-            <p className="mt-6 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-olive">
+            <p className="mt-6 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-dark-forest">
               MAGIC LINK SENT
             </p>
-            <h1 className="mt-2.5 font-serif text-[36px] font-medium leading-[1.1] text-burgundy sm:text-[42px]">
-              Check your <span className="italic font-normal">inbox.</span>
+            <h1 className="mt-2.5 font-serif text-[36px] font-medium leading-[1.1] text-deep-charcoal sm:text-[42px]">
+              Check your{" "}
+              <span className="italic font-normal text-burgundy">inbox.</span>
             </h1>
 
-            <p className="mt-4 text-[15px] leading-[1.7] text-ink/85">
+            <p className="mt-4 text-[15px] leading-[1.7] text-muted-sage">
               We&apos;ve sent a secure sign-in link to{" "}
               {email ? (
-                <span className="font-semibold text-ink">{email}</span>
+                <span className="font-semibold text-deep-charcoal">{email}</span>
               ) : (
                 "your email address"
               )}
@@ -63,7 +64,7 @@ export default async function CheckEmailPage({
             </p>
 
             {/* Clear Inbox / Spam Reminder Box */}
-            <div className="mt-6 rounded-lg border border-sand/60 bg-light-sand/60 p-4 text-left text-[13.5px] leading-[1.65] text-ink/85">
+            <div className="mt-6 rounded-xl bg-pale-sage/80 p-4 text-left text-[13.5px] leading-[1.65] text-deep-charcoal">
               <p className="font-semibold text-burgundy">
                 Don&apos;t see it right away?
               </p>
@@ -76,10 +77,10 @@ export default async function CheckEmailPage({
 
             <ResendMagicLink email={email} />
 
-            <div className="mt-6 border-t border-sand/45 pt-5">
+            <div className="mt-6 border-t border-neutral-border pt-5">
               <Link
                 href="/sign-in"
-                className="text-[13.5px] font-medium text-ink-secondary transition-colors hover:text-burgundy"
+                className="text-[13.5px] font-medium text-muted-sage transition-colors hover:text-burgundy"
               >
                 Entered the wrong email?{" "}
                 <span className="font-semibold text-burgundy underline underline-offset-4">

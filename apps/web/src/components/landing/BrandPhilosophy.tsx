@@ -4,66 +4,48 @@ import { Reveal } from "./Reveal";
 const PILLARS = [
   {
     icon: Activity,
-    title: "Move Intentionally",
+    title: "Move intentionally",
     description:
-      "Effective, structured training that helps you build strength and consistency.",
+      "Effective, structured training that helps you build lasting strength and consistency.",
   },
   {
     icon: Leaf,
-    title: "Nourish Yourself",
+    title: "Nourish yourself",
     description:
-      "Delicious, balanced recipes that make healthy eating enjoyable.",
+      "Delicious, balanced recipes that make healthy eating feel effortless every day.",
   },
   {
     icon: Sparkles,
-    title: "Grow Confidently",
+    title: "Grow confidently",
     description:
-      "Build sustainable habits and become more confident in your journey.",
+      "Build sustainable habits and celebrate steady progress at your own pace.",
   },
 ] as const;
 
 export function BrandPhilosophy() {
   return (
-    <section className="bg-light-sand py-16 lg:py-28">
+    <section className="border-y border-neutral-border bg-pale-sage py-14 lg:py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-16">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-10">
-          <Reveal className="text-center lg:col-span-5 lg:text-left">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-burgundy">
-              A DIFFERENT APPROACH TO FITNESS
-            </p>
-            <h2 className="mt-4 font-serif text-[38px] font-medium leading-[1.1] text-burgundy sm:text-[46px] lg:text-[52px]">
-              More than a workout.
-              <br />
-              <span className="italic font-normal">A lifestyle that lasts.</span>
-            </h2>
-            <p className="mx-auto mt-5 max-w-[420px] text-[15px] leading-[1.7] text-ink/85 sm:text-[16px] lg:mx-0">
-              Fitness should fit into your life, not take over it. Discover a
-              balanced approach to movement, nutrition and building sustainable
-              habits.
-            </p>
-          </Reveal>
-
-          <div className="grid grid-cols-1 divide-y divide-sand/70 lg:col-span-7 lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:pt-4">
-            {PILLARS.map(({ icon: Icon, title, description }, index) => (
-              <Reveal
-                key={title}
-                delay={index * 90}
-                className="py-6 first:pt-0 last:pb-0 lg:px-7 lg:py-0 lg:first:pl-0 lg:last:pr-0"
-              >
-                <Icon
-                  className="h-5 w-5 text-burgundy"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                <h3 className="mt-5 font-serif text-[24px] font-medium leading-snug text-ink">
+        <div className="grid grid-cols-1 divide-y divide-soft-sage/50 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+          {PILLARS.map(({ icon: Icon, title, description }, index) => (
+            <Reveal
+              key={title}
+              delay={index * 80}
+              className="flex items-start gap-4 py-6 first:pt-0 last:pb-0 lg:px-8 lg:py-0 lg:first:pl-0 lg:last:pr-0"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pure-white text-dark-forest">
+                <Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-serif text-[24px] font-medium leading-snug text-deep-charcoal">
                   {title}
-                </h3>
-                <p className="mt-2.5 text-[14.5px] leading-[1.65] text-ink/80">
+                </h2>
+                <p className="mt-1.5 text-[14.5px] leading-[1.65] text-muted-sage">
                   {description}
                 </p>
-              </Reveal>
-            ))}
-          </div>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

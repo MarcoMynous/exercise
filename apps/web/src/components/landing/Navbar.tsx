@@ -18,8 +18,8 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full bg-cream/95 backdrop-blur-sm transition-colors duration-200 ${
-        scrolled ? "border-b border-sand/50" : "border-b border-transparent"
+      className={`sticky top-0 z-50 w-full bg-pure-white/95 backdrop-blur-sm transition-colors duration-200 ${
+        scrolled ? "border-b border-neutral-border" : "border-b border-neutral-border/50"
       }`}
     >
       <div className="mx-auto flex h-20 max-w-[1280px] items-center justify-between px-5 sm:px-6 lg:px-16">
@@ -27,9 +27,9 @@ export function Navbar() {
         <a
           href="#home"
           onClick={() => setActiveHref("#home")}
-          className="font-serif text-[26px] font-semibold tracking-[0.04em] text-burgundy transition-opacity hover:opacity-85"
+          className="font-serif text-[26px] font-semibold tracking-[0.02em] text-burgundy transition-opacity hover:opacity-85"
         >
-          {BRAND.name}
+          {BRAND.name}.
         </a>
 
         {/* Desktop Centered Links */}
@@ -47,7 +47,7 @@ export function Navbar() {
                 className={`relative py-1 text-[14px] font-medium tracking-[0.01em] transition-colors ${
                   isActive
                     ? "text-burgundy"
-                    : "text-ink/80 hover:text-burgundy"
+                    : "text-deep-charcoal/80 hover:text-burgundy"
                 }`}
               >
                 {item.label}
@@ -66,13 +66,13 @@ export function Navbar() {
         <div className="hidden items-center gap-3 lg:flex">
           <a
             href="/sign-in"
-            className="inline-flex h-11 items-center justify-center rounded-md border border-burgundy/50 px-5 text-[14px] font-medium text-burgundy transition-colors hover:border-burgundy hover:bg-burgundy/5"
+            className="inline-flex h-11 items-center justify-center rounded-[10px] border border-neutral-border px-5 text-[14px] font-semibold text-deep-charcoal transition-colors hover:border-burgundy/40 hover:bg-soft-mist hover:text-burgundy"
           >
             Sign In
           </a>
           <a
             href="#journey"
-            className="inline-flex h-11 items-center justify-center rounded-md bg-burgundy px-6 text-[14px] font-medium text-cream transition-colors hover:bg-burgundy-hover"
+            className="inline-flex h-11 items-center justify-center rounded-[10px] bg-burgundy px-6 text-[14px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover"
           >
             Get Started
           </a>
@@ -82,7 +82,7 @@ export function Navbar() {
         <div className="flex items-center gap-2.5 lg:hidden">
           <a
             href="#journey"
-            className="inline-flex h-10 items-center justify-center rounded-md bg-burgundy px-4 text-[13px] font-medium text-cream transition-colors hover:bg-burgundy-hover"
+            className="inline-flex h-10 items-center justify-center rounded-[10px] bg-burgundy px-4 text-[13px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover"
           >
             Get Started
           </a>
@@ -91,16 +91,16 @@ export function Navbar() {
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-sand/60 text-burgundy transition-colors hover:bg-light-sand/60"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-neutral-border text-deep-charcoal transition-colors hover:bg-soft-mist"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Clean Cream Drawer */}
+      {/* Mobile Clean White Drawer */}
       {mobileOpen && (
-        <div className="border-t border-sand/50 bg-cream px-5 pb-7 pt-4 lg:hidden">
+        <div className="border-t border-neutral-border bg-pure-white px-5 pb-7 pt-4 lg:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col">
             {NAV_LINKS.map((item) => (
               <a
@@ -110,7 +110,7 @@ export function Navbar() {
                   setActiveHref(item.href);
                   setMobileOpen(false);
                 }}
-                className="border-b border-sand/35 py-3.5 text-[15px] font-medium text-ink transition-colors hover:text-burgundy"
+                className="border-b border-neutral-border/70 py-3.5 text-[15px] font-medium text-deep-charcoal transition-colors hover:text-burgundy"
               >
                 {item.label}
               </a>
@@ -120,14 +120,14 @@ export function Navbar() {
             <a
               href="/sign-in"
               onClick={() => setMobileOpen(false)}
-              className="inline-flex h-12 items-center justify-center rounded-md border border-burgundy/60 text-[14px] font-medium text-burgundy"
+              className="inline-flex h-12 items-center justify-center rounded-[10px] border border-neutral-border text-[14px] font-semibold text-deep-charcoal hover:bg-soft-mist"
             >
               Sign In
             </a>
             <a
               href="#journey"
               onClick={() => setMobileOpen(false)}
-              className="inline-flex h-12 items-center justify-center rounded-md bg-burgundy text-[14px] font-medium text-cream"
+              className="inline-flex h-12 items-center justify-center rounded-[10px] bg-burgundy text-[14px] font-semibold text-pure-white hover:bg-burgundy-hover"
             >
               Get Started
             </a>

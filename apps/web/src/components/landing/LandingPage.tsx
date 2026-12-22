@@ -24,7 +24,7 @@ export function LandingPage({
 }) {
   return (
     <CheckoutProvider>
-      <div className="min-h-screen bg-cream text-ink">
+      <div className="min-h-screen bg-pure-white text-deep-charcoal">
         <Navbar />
         <main>
           <HeroSection

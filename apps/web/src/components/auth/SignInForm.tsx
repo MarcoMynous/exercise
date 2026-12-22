@@ -127,7 +127,7 @@ export function SignInForm() {
             }}
             placeholder="you@example.com"
             disabled={loading}
-            className="h-[52px] w-full rounded-md border border-sand/80 bg-cream/40 pl-11 pr-4 text-[16px] text-ink placeholder:text-ink-muted transition-colors focus:border-burgundy focus:bg-white focus:outline-none disabled:opacity-60"
+            className="h-[52px] w-full rounded-[10px] border border-neutral-border bg-soft-mist/60 pl-11 pr-4 text-[16px] text-deep-charcoal placeholder:text-muted-sage transition-colors focus:border-burgundy focus:bg-pure-white focus:outline-none disabled:opacity-60"
           />
         </div>
         {!passwordStep && (
@@ -175,7 +175,7 @@ export function SignInForm() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter admin password"
               disabled={loading}
-              className="h-[52px] w-full rounded-md border border-sand/80 bg-cream/40 pl-11 pr-11 text-[16px] text-ink placeholder:text-ink-muted transition-colors focus:border-burgundy focus:bg-white focus:outline-none disabled:opacity-60"
+              className="h-[52px] w-full rounded-[10px] border border-neutral-border bg-soft-mist/60 pl-11 pr-11 text-[16px] text-deep-charcoal placeholder:text-muted-sage transition-colors focus:border-burgundy focus:bg-pure-white focus:outline-none disabled:opacity-60"
             />
             <button
               type="button"
@@ -209,7 +209,7 @@ export function SignInForm() {
       <button
         type="submit"
         disabled={loading || !email.trim() || (passwordStep && !password)}
-        className="group inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-burgundy px-6 text-[15px] font-medium text-cream transition-colors hover:bg-burgundy-hover disabled:cursor-not-allowed disabled:opacity-60"
+        className="group inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-burgundy px-6 text-[15px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? (
           <>

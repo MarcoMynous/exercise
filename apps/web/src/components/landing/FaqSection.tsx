@@ -8,20 +8,22 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="bg-cream py-16 lg:py-28">
+    <section id="faq" className="bg-pure-white py-16 lg:py-28">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-16">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Sticky Intro */}
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-28">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-burgundy">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-dark-forest">
                 HERE TO HELP
               </p>
-              <h2 className="mt-4 font-serif text-[38px] font-medium leading-[1.1] text-burgundy sm:text-[44px] lg:text-[48px]">
+              <h2 className="mt-4 font-serif text-[38px] font-medium leading-[1.1] text-deep-charcoal sm:text-[44px] lg:text-[48px]">
                 A few things you might be{" "}
-                <span className="italic font-normal">wondering.</span>
+                <span className="italic font-normal text-burgundy">
+                  wondering.
+                </span>
               </h2>
-              <p className="mt-4 text-[15.5px] leading-[1.65] text-ink/80">
+              <p className="mt-4 text-[15.5px] leading-[1.65] text-muted-sage">
                 Everything you need to know before starting your journey.
               </p>
               <a
@@ -34,15 +36,15 @@ export function FaqSection() {
             </div>
           </div>
 
-          {/* Right Clean Accordion (Thin Warm-Sand Bottom Borders) */}
+          {/* Right Clean Accordion */}
           <div className="lg:col-span-8">
-            <div className="border-t border-sand/60">
+            <div className="border-t border-neutral-border">
               {FAQ_ITEMS.map((item, index) => {
                 const isOpen = openIndex === index;
                 return (
                   <div
                     key={item.question}
-                    className="border-b border-sand/60"
+                    className="border-b border-neutral-border"
                   >
                     <button
                       type="button"
@@ -50,7 +52,7 @@ export function FaqSection() {
                       onClick={() => setOpenIndex(isOpen ? null : index)}
                       className="flex w-full cursor-pointer items-center justify-between gap-6 py-5 text-left transition-colors hover:text-burgundy"
                     >
-                      <span className="text-[16px] font-medium leading-snug text-ink sm:text-[17px]">
+                      <span className="text-[16px] font-semibold leading-snug text-deep-charcoal sm:text-[17px]">
                         {item.question}
                       </span>
                       <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-burgundy">
@@ -63,7 +65,7 @@ export function FaqSection() {
                     </button>
 
                     {isOpen && (
-                      <div className="pb-6 pr-8 text-[15px] leading-[1.7] text-ink/80">
+                      <div className="pb-6 pr-8 text-[15px] leading-[1.7] text-muted-sage">
                         {item.answer}
                       </div>
                     )}
