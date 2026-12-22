@@ -18,7 +18,7 @@ export function FinalCtaSection() {
 
         <div className="mt-9 flex flex-col items-center gap-4">
           <a
-            href="#journey"
+            href="/sign-in"
             className="group inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-[10px] bg-pure-white px-9 text-[15px] font-semibold text-burgundy transition-colors hover:bg-pale-sage sm:w-auto"
           >
             Start Your Journey

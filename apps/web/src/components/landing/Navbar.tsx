@@ -71,7 +71,7 @@ export function Navbar() {
             Sign In
           </a>
           <a
-            href="#journey"
+            href="/sign-in"
             className="inline-flex h-11 items-center justify-center rounded-[10px] bg-burgundy px-6 text-[14px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover"
           >
             Get Started
@@ -81,7 +81,7 @@ export function Navbar() {
         {/* Mobile Right Actions */}
         <div className="flex items-center gap-2.5 lg:hidden">
           <a
-            href="#journey"
+            href="/sign-in"
             className="inline-flex h-10 items-center justify-center rounded-[10px] bg-burgundy px-4 text-[13px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover"
           >
             Get Started
@@ -125,7 +125,7 @@ export function Navbar() {
               Sign In
             </a>
             <a
-              href="#journey"
+              href="/sign-in"
               onClick={() => setMobileOpen(false)}
               className="inline-flex h-12 items-center justify-center rounded-[10px] bg-burgundy text-[14px] font-semibold text-pure-white hover:bg-burgundy-hover"
             >

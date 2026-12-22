@@ -76,7 +76,7 @@ export function HeroSection({
           {/* Primary & Secondary Actions */}
           <div className="animate-editorial-up-delay-1 mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
             <a
-              href="#journey"
+              href="/sign-in"
               className="group inline-flex h-[52px] items-center justify-center gap-2 rounded-[10px] bg-burgundy px-7 text-[15px] font-semibold text-pure-white transition-all duration-200 hover:bg-burgundy-hover"
             >
               Start Your Journey

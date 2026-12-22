@@ -17,11 +17,11 @@ export function AuthSplitLayout({ children }: { children: ReactNode }) {
             {BRAND.name}.
           </Link>
           <Link
-            href="/"
+            href="/#journey"
             className="inline-flex min-h-[40px] items-center gap-1.5 text-[13.5px] font-medium text-muted-sage transition-colors hover:text-burgundy"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to website</span>
+            <span>Back to explore</span>
           </Link>
         </header>
 
