@@ -2,74 +2,45 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Building2,
-  Camera,
   Check,
+  Globe,
   Home,
   Loader2,
   RefreshCw,
   ShieldCheck,
-  Trash2,
 } from "lucide-react";
 import { BRAND } from "@/lib/landing-data";
 import {
+  ACTIVITY_LEVELS,
+  CUISINE_PREFERENCES,
+  DIETARY_PREFERENCES,
   EXPERIENCE_LEVELS,
-  FITNESS_GOALS,
-  TRAINING_FREQUENCIES,
+  FOCUS_AREAS,
+  GENDER_OPTIONS,
+  LOCATION_COUNTRIES,
   TRAINING_LOCATIONS,
-  getStepsForTrack,
-  type AccessTrack,
+  WEIGHT_LOSS_GOAL,
+  getAssessmentSteps,
   type OnboardingData,
   type OnboardingStepKey,
 } from "@/lib/onboarding";
 
 interface OnboardingFlowProps {
   firstName: string;
-  track: AccessTrack;
   initialData: OnboardingData;
-}
-
-async function compressImageToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not read image"));
-    reader.onload = () => {
-      const img = new window.Image();
-      img.onerror = () => reject(new Error("Invalid image file"));
-      img.onload = () => {
-        const maxDim = 900;
-        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        const width = Math.round(img.width * scale);
-        const height = Math.round(img.height * scale);
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve(reader.result as string);
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", 0.78));
-      };
-      img.src = reader.result as string;
-    };
-    reader.readAsDataURL(file);
-  });
 }
 
 export function OnboardingFlow({
   firstName,
-  track,
   initialData,
 }: OnboardingFlowProps) {
   const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const steps = getStepsForTrack(track);
+  const steps = getAssessmentSteps();
   const totalSteps = steps.length;
 
   const initialScreen: OnboardingStepKey = (() => {
@@ -82,10 +53,16 @@ export function OnboardingFlow({
 
   const [currentScreen, setCurrentScreen] =
     useState<OnboardingStepKey>(initialScreen);
-  const [form, setForm] = useState<OnboardingData>(initialData);
-  const [whatsappNumber, setWhatsappNumber] = useState("");
-  const [whatsappOptIn, setWhatsappOptIn] = useState(false);
-  const [emailOptIn, setEmailOptIn] = useState(false);
+  const [form, setForm] = useState<OnboardingData>({
+    ...initialData,
+    fitnessGoal: initialData.fitnessGoal || WEIGHT_LOSS_GOAL.value,
+  });
+  const [noInjuries, setNoInjuries] = useState(
+    !initialData.injuriesNotes || initialData.injuriesNotes === "None"
+  );
+  const [noAllergies, setNoAllergies] = useState(
+    !initialData.foodAllergies || initialData.foodAllergies === "None"
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -97,13 +74,20 @@ export function OnboardingFlow({
         ? 100
         : Math.round(((activeStepIndex + 1) / totalSteps) * 100);
 
+  function toggleFocusArea(area: string) {
+    setForm((prev) => {
+      const exists = prev.focusAreas.includes(area);
+      return {
+        ...prev,
+        focusAreas: exists
+          ? prev.focusAreas.filter((item) => item !== area)
+          : [...prev.focusAreas, area],
+      };
+    });
+  }
+
   async function saveProgress(
-    partial: Partial<OnboardingData> & {
-      whatsappNumber?: string;
-      whatsappOptIn?: boolean;
-      emailRemindersOptIn?: boolean;
-      complete?: boolean;
-    }
+    partial: Partial<OnboardingData> & { complete?: boolean }
   ): Promise<boolean> {
     setSaving(true);
     setError(null);
@@ -140,35 +124,38 @@ export function OnboardingFlow({
     setCurrentScreen(steps[activeStepIndex - 1].key);
   }
 
-  async function advanceFromCurrentStep(options?: { skip?: boolean }) {
+  async function advanceFromCurrentStep() {
     const isLastQuestion = activeStepIndex === totalSteps - 1;
     const nextStepNumber = activeStepIndex + 1;
 
-    const payload: Partial<OnboardingData> & {
-      whatsappNumber?: string;
-      whatsappOptIn?: boolean;
-      emailRemindersOptIn?: boolean;
-      complete?: boolean;
-    } = {
+    const payload: Partial<OnboardingData> & { complete?: boolean } = {
       lastCompletedStep: nextStepNumber,
     };
 
-    if (currentScreen === "goal") {
-      payload.fitnessGoal = options?.skip ? "" : form.fitnessGoal;
-      payload.whatsappNumber = whatsappNumber.trim();
-      payload.whatsappOptIn = whatsappOptIn;
-      payload.emailRemindersOptIn = emailOptIn;
-    } else if (currentScreen === "body") {
-      payload.startingWeightKg = options?.skip ? "" : form.startingWeightKg;
-      payload.heightCm = options?.skip ? "" : form.heightCm;
-      payload.startingWaistCm = options?.skip ? "" : form.startingWaistCm;
-    } else if (currentScreen === "experience") {
+    if (currentScreen === "goal_focus") {
+      payload.fitnessGoal = WEIGHT_LOSS_GOAL.value;
+      payload.focusAreas = form.focusAreas;
+    } else if (currentScreen === "about_you") {
+      payload.age = form.age;
+      payload.gender = form.gender;
+      payload.startingWeightKg = form.startingWeightKg;
+      payload.heightCm = form.heightCm;
+    } else if (currentScreen === "activity_experience") {
+      payload.activityLevel = form.activityLevel;
       payload.trainingExperience = form.trainingExperience;
-    } else if (currentScreen === "training") {
+    } else if (currentScreen === "training_style") {
       payload.trainingLocation = form.trainingLocation;
-      payload.trainingFrequency = form.trainingFrequency;
-    } else if (currentScreen === "photo") {
-      payload.startingPhotoKey = options?.skip ? "" : form.startingPhotoKey;
+    } else if (currentScreen === "health_allergies") {
+      payload.injuriesNotes = noInjuries
+        ? "None"
+        : form.injuriesNotes.trim() || "None";
+      payload.foodAllergies = noAllergies
+        ? "None"
+        : form.foodAllergies.trim() || "None";
+    } else if (currentScreen === "location_food") {
+      payload.locationCountry = form.locationCountry;
+      payload.cuisinePreference = form.cuisinePreference;
+      payload.dietaryPreference = form.dietaryPreference;
     }
 
     if (isLastQuestion) {
@@ -179,41 +166,35 @@ export function OnboardingFlow({
     if (!ok) return;
 
     if (isLastQuestion) {
-      setCurrentScreen("complete");
+      router.push("/app/choose-program");
+      router.refresh();
     } else {
       setCurrentScreen(steps[activeStepIndex + 1].key);
     }
   }
 
-  async function handlePhotoUpload(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setError(null);
-    try {
-      const compressed = await compressImageToDataUrl(file);
-      setForm((prev) => ({ ...prev, startingPhotoKey: compressed }));
-    } catch {
-      setError("Could not process that photo. Please try another image.");
-    }
-  }
-
   const canContinue = (() => {
-    if (currentScreen === "goal") return Boolean(form.fitnessGoal) || track === "cookbook";
-    if (currentScreen === "experience") return Boolean(form.trainingExperience);
-    if (currentScreen === "training") {
-      return Boolean(form.trainingLocation && form.trainingFrequency);
+    if (currentScreen === "goal_focus") return form.focusAreas.length > 0;
+    if (currentScreen === "about_you") {
+      return Boolean(
+        form.age && form.gender && form.startingWeightKg && form.heightCm
+      );
+    }
+    if (currentScreen === "activity_experience") {
+      return Boolean(form.activityLevel && form.trainingExperience);
+    }
+    if (currentScreen === "training_style") {
+      return Boolean(form.trainingLocation);
+    }
+    if (currentScreen === "location_food") {
+      return Boolean(form.locationCountry && form.cuisinePreference);
     }
     return true;
   })();
 
-  const isOptionalStep =
-    currentScreen === "body" ||
-    currentScreen === "photo" ||
-    (currentScreen === "goal" && track === "cookbook");
-
   return (
     <div className="flex min-h-dvh flex-col bg-pure-white text-deep-charcoal lg:flex-row">
-      {/* Persistent Desktop Left Pale Sage Progress Sidebar (~34%) */}
+      {/* Persistent Desktop Left Pale Sage Progress Sidebar */}
       <aside className="hidden lg:flex lg:w-[34%] lg:max-w-[440px] lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-neutral-border lg:bg-pale-sage lg:p-10">
         <div>
           <p className="font-serif text-[26px] font-semibold tracking-[0.02em] text-burgundy">
@@ -221,21 +202,20 @@ export function OnboardingFlow({
           </p>
 
           <h2 className="mt-10 font-serif text-[34px] font-medium leading-[1.12] text-deep-charcoal">
-            Your journey{" "}
+            Your personal{" "}
             <span className="italic font-normal text-burgundy">
-              starts here.
+              assessment.
             </span>
           </h2>
           <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted-sage">
-            A few details to make your experience more personal.
+            Used to match your workout level and tailor your meals to where you
+            live.
           </p>
 
-          {/* Vertical Step Progress List */}
-          <ol className="mt-10 flex flex-col gap-5">
+          <ol className="mt-9 flex flex-col gap-4.5">
             {steps.map((step, idx) => {
               const isCompleted =
-                currentScreen === "complete" ||
-                (activeStepIndex >= 0 && idx < activeStepIndex);
+                activeStepIndex >= 0 && idx < activeStepIndex;
               const isCurrent = activeStepIndex === idx;
               return (
                 <li key={step.key} className="flex items-start gap-3.5">
@@ -275,12 +255,12 @@ export function OnboardingFlow({
         </div>
 
         <p className="font-serif text-[18px] italic text-dark-forest">
-          Progress, not perfection.
+          Built around your body, your pace, and your lifestyle.
         </p>
       </aside>
 
       {/* Mobile Compact Sticky Top Progress Header */}
-      <header className="sticky top-0 z-30 border-b border-neutral-border bg-pure-white/95 px-6 py-4 backdrop-blur-sm lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-neutral-border bg-pure-white/95 px-5 py-4 backdrop-blur-sm lg:hidden">
         <div className="flex items-center justify-between">
           <span className="font-serif text-[22px] font-semibold text-burgundy">
             {BRAND.name}.
@@ -300,11 +280,10 @@ export function OnboardingFlow({
       </header>
 
       {/* Right Dynamic Pure White Content Panel */}
-      <main className="flex flex-1 flex-col justify-between px-6 py-8 sm:px-10 lg:px-16 lg:py-12">
-        <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center">
-          {/* Desktop thin progress bar */}
+      <main className="flex flex-1 flex-col justify-between px-5 py-7 sm:px-10 lg:px-16 lg:py-12">
+        <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center">
           {activeStepIndex >= 0 && (
-            <div className="mb-8 hidden lg:block">
+            <div className="mb-7 hidden lg:block">
               <div className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-[1.4px] text-muted-sage tabular-nums">
                 <span>
                   Step {activeStepIndex + 1} of {totalSteps} ·{" "}
@@ -321,9 +300,8 @@ export function OnboardingFlow({
             </div>
           )}
 
-          {/* Animated Step Container */}
           <div key={currentScreen} className="animate-editorial-up">
-            {/* WELCOME SCREEN */}
+            {/* WELCOME */}
             {currentScreen === "welcome" && (
               <div className="flex flex-col gap-6">
                 <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-pale-sage bg-soft-mist">
@@ -337,7 +315,7 @@ export function OnboardingFlow({
                 </div>
                 <div>
                   <p className="text-[11.5px] font-semibold uppercase tracking-[1.8px] text-dark-forest">
-                    WELCOME TO {BRAND.name.toUpperCase()}
+                    FITNESS ASSESSMENT
                   </p>
                   <h1 className="mt-2 font-serif text-[38px] font-medium leading-[1.08] text-deep-charcoal sm:text-[46px]">
                     Welcome,{" "}
@@ -346,9 +324,9 @@ export function OnboardingFlow({
                     </span>
                   </h1>
                   <p className="mt-3 text-[15.5px] leading-[1.65] text-muted-sage">
-                    Let&apos;s make this journey yours. A few quick questions
-                    (under 2 minutes) and your personalized dashboard will be
-                    ready.
+                    Answer a few quick questions (about 2 minutes) so we can
+                    personalize your workout level, meal plan, and grocery list
+                    to your body and where you live.
                   </p>
                 </div>
 
@@ -358,124 +336,140 @@ export function OnboardingFlow({
                     onClick={() => setCurrentScreen(steps[0].key)}
                     className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-burgundy px-7 text-[15px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover sm:w-auto"
                   >
-                    Let&apos;s get started
+                    Start assessment
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
             )}
 
-            {/* STEP 1: GOAL + OPTIONAL WHATSAPP CONSENT */}
-            {currentScreen === "goal" && (
+            {/* STEP 1: GOAL & FOCUS AREAS */}
+            {currentScreen === "goal_focus" && (
               <div className="flex flex-col gap-6">
                 <div>
-                  <h1 className="font-serif text-[34px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                  <h1 className="font-serif text-[32px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
                     What&apos;s your{" "}
                     <span className="italic font-normal text-burgundy">
-                      main goal?
+                      fitness goal?
                     </span>
                   </h1>
-                  <p className="mt-2 text-[15px] text-muted-sage">
-                    Choose what matters most to you right now.
+                  <p className="mt-2 text-[14.5px] text-muted-sage">
+                    Your program is designed around sustainable, confident fat
+                    loss.
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-2.5">
-                  {FITNESS_GOALS.map((goal) => {
-                    const selected = form.fitnessGoal === goal.value;
-                    return (
-                      <button
-                        key={goal.value}
-                        type="button"
-                        onClick={() =>
-                          setForm((prev) => ({
-                            ...prev,
-                            fitnessGoal: goal.value,
-                          }))
-                        }
-                        className={`flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-4 rounded-[12px] border px-4 py-3 text-left transition-all duration-150 ${
-                          selected
-                            ? "border-soft-sage bg-pale-sage"
-                            : "border-neutral-border bg-pure-white hover:bg-soft-mist"
-                        }`}
-                      >
-                        <div>
-                          <p className="text-[14.5px] font-semibold text-deep-charcoal">
-                            {goal.label}
-                          </p>
-                          <p className="text-[12.5px] text-muted-sage">
-                            {goal.description}
-                          </p>
-                        </div>
-                        <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                {/* Weight Loss Primary Goal Card */}
+                <div className="flex items-start justify-between gap-4 rounded-[14px] border border-soft-sage bg-pale-sage p-4.5">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[1.4px] text-dark-forest">
+                      PRIMARY GOAL
+                    </p>
+                    <p className="mt-1 text-[16px] font-semibold text-deep-charcoal">
+                      {WEIGHT_LOSS_GOAL.label}
+                    </p>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-muted-sage">
+                      {WEIGHT_LOSS_GOAL.description}
+                    </p>
+                  </div>
+                  <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-dark-forest text-pure-white">
+                    <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  </span>
+                </div>
+
+                {/* Focus Areas Multi-Select */}
+                <div>
+                  <p className="text-[14px] font-semibold text-deep-charcoal">
+                    Which areas would you particularly like to focus on?
+                  </p>
+                  <p className="mt-0.5 text-[13px] text-muted-sage">
+                    Select one or more areas.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2.5">
+                    {FOCUS_AREAS.map((area) => {
+                      const selected = form.focusAreas.includes(area);
+                      return (
+                        <button
+                          key={area}
+                          type="button"
+                          onClick={() => toggleFocusArea(area)}
+                          className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13.5px] font-semibold transition-all ${
                             selected
-                              ? "bg-dark-forest text-pure-white"
-                              : "border border-neutral-border bg-pure-white"
+                              ? "border-burgundy bg-burgundy text-pure-white"
+                              : "border-neutral-border bg-pure-white text-deep-charcoal hover:bg-soft-mist"
                           }`}
                         >
                           {selected && <Check className="h-3.5 w-3.5" />}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Optional WhatsApp & Consent Preferences (Unchecked by Default) */}
-                <div className="rounded-[12px] border border-neutral-border bg-soft-mist/60 p-4">
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-[13px] font-semibold text-deep-charcoal">
-                      WhatsApp number (optional · +234)
-                    </span>
-                    <input
-                      type="tel"
-                      value={whatsappNumber}
-                      onChange={(e) => setWhatsappNumber(e.target.value)}
-                      placeholder="+234 800 000 0000"
-                      className="h-11 rounded-[10px] border border-neutral-border bg-pure-white px-3.5 text-[14.5px] text-deep-charcoal focus:border-burgundy focus:outline-none"
-                    />
-                  </label>
-                  <div className="mt-3 flex flex-col gap-2 text-[13px] text-deep-charcoal">
-                    <label className="flex cursor-pointer items-center gap-2.5">
-                      <input
-                        type="checkbox"
-                        checked={whatsappOptIn}
-                        onChange={(e) => setWhatsappOptIn(e.target.checked)}
-                        className="h-4 w-4 accent-burgundy"
-                      />
-                      Receive optional WhatsApp coaching reminders
-                    </label>
-                    <label className="flex cursor-pointer items-center gap-2.5">
-                      <input
-                        type="checkbox"
-                        checked={emailOptIn}
-                        onChange={(e) => setEmailOptIn(e.target.checked)}
-                        className="h-4 w-4 accent-burgundy"
-                      />
-                      Receive optional email reminders
-                    </label>
+                          {area}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
             )}
 
-            {/* STEP 2: BODY DETAILS (OPTIONAL) */}
-            {currentScreen === "body" && (
+            {/* STEP 2: TELL US A LITTLE ABOUT YOURSELF */}
+            {currentScreen === "about_you" && (
               <div className="flex flex-col gap-6">
                 <div>
-                  <h1 className="font-serif text-[34px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
-                    Set your{" "}
+                  <h1 className="font-serif text-[32px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                    Tell us a little{" "}
                     <span className="italic font-normal text-burgundy">
-                      starting point.
+                      about yourself.
                     </span>
                   </h1>
-                  <p className="mt-2 text-[15px] text-muted-sage">
-                    Completely optional — skip anytime if you prefer. No BMI
-                    scores or clinical ratings.
+                  <p className="mt-2 text-[14.5px] text-muted-sage">
+                    Used to personalize your meal portions and set your Week 0
+                    baseline.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <span className="text-[13px] font-semibold text-deep-charcoal">
+                    Gender
+                  </span>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {GENDER_OPTIONS.map((opt) => {
+                      const selected = form.gender === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() =>
+                            setForm((p) => ({ ...p, gender: opt.value }))
+                          }
+                          className={`min-h-[46px] cursor-pointer rounded-[10px] border px-3 text-[13.5px] font-semibold transition-all ${
+                            selected
+                              ? "border-burgundy bg-burgundy text-pure-white"
+                              : "border-neutral-border bg-pure-white text-deep-charcoal hover:bg-soft-mist"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[13px] font-semibold text-deep-charcoal">
+                      Age
+                    </span>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={14}
+                      max={100}
+                      value={form.age}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, age: e.target.value }))
+                      }
+                      placeholder="e.g. 28"
+                      className="h-12 rounded-[10px] border border-neutral-border bg-pure-white px-4 text-[15px] focus:border-burgundy focus:outline-none"
+                    />
+                  </label>
                   <label className="flex flex-col gap-1.5">
                     <span className="text-[13px] font-semibold text-deep-charcoal">
                       Current weight (kg)
@@ -491,7 +485,7 @@ export function OnboardingFlow({
                           startingWeightKg: e.target.value,
                         }))
                       }
-                      placeholder="Optional"
+                      placeholder="e.g. 72"
                       className="h-12 rounded-[10px] border border-neutral-border bg-pure-white px-4 text-[15px] focus:border-burgundy focus:outline-none"
                     />
                   </label>
@@ -507,26 +501,7 @@ export function OnboardingFlow({
                       onChange={(e) =>
                         setForm((p) => ({ ...p, heightCm: e.target.value }))
                       }
-                      placeholder="Optional"
-                      className="h-12 rounded-[10px] border border-neutral-border bg-pure-white px-4 text-[15px] focus:border-burgundy focus:outline-none"
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1.5 sm:col-span-2">
-                    <span className="text-[13px] font-semibold text-deep-charcoal">
-                      Waist measurement (cm · optional)
-                    </span>
-                    <input
-                      type="number"
-                      step="0.1"
-                      inputMode="decimal"
-                      value={form.startingWaistCm}
-                      onChange={(e) =>
-                        setForm((p) => ({
-                          ...p,
-                          startingWaistCm: e.target.value,
-                        }))
-                      }
-                      placeholder="Optional"
+                      placeholder="e.g. 166"
                       className="h-12 rounded-[10px] border border-neutral-border bg-pure-white px-4 text-[15px] focus:border-burgundy focus:outline-none"
                     />
                   </label>
@@ -534,52 +509,161 @@ export function OnboardingFlow({
 
                 <p className="inline-flex items-center gap-2 text-[12.5px] text-muted-sage">
                   <ShieldCheck className="h-4 w-4 text-dark-forest" />
-                  Stored privately for your personal progress timeline.
+                  Stored privately — never shared publicly. No BMI labels.
                 </p>
               </div>
             )}
 
-            {/* STEP 3: EXPERIENCE */}
-            {currentScreen === "experience" && (
+            {/* STEP 3: ACTIVITY LEVEL + FITNESS EXPERIENCE */}
+            {currentScreen === "activity_experience" && (
               <div className="flex flex-col gap-6">
                 <div>
-                  <h1 className="font-serif text-[34px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
-                    Where are you{" "}
+                  <h1 className="font-serif text-[32px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                    Activity &amp;{" "}
                     <span className="italic font-normal text-burgundy">
-                      starting?
+                      experience.
                     </span>
                   </h1>
-                  <p className="mt-2 text-[15px] text-muted-sage">
-                    There&apos;s no wrong place to begin.
+                  <p className="mt-2 text-[14.5px] text-muted-sage">
+                    Your experience level selects the exact coach-authored
+                    workout guide for you.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <span className="text-[13px] font-semibold text-deep-charcoal">
+                    What best describes your current activity level?
+                  </span>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {ACTIVITY_LEVELS.map((lvl) => {
+                      const selected = form.activityLevel === lvl.value;
+                      return (
+                        <button
+                          key={lvl.value}
+                          type="button"
+                          onClick={() =>
+                            setForm((p) => ({
+                              ...p,
+                              activityLevel: lvl.value,
+                            }))
+                          }
+                          className={`flex min-h-[62px] cursor-pointer flex-col justify-center rounded-[12px] border px-4 py-2.5 text-left transition-all ${
+                            selected
+                              ? "border-soft-sage bg-pale-sage"
+                              : "border-neutral-border bg-pure-white hover:bg-soft-mist"
+                          }`}
+                        >
+                          <span className="text-[14px] font-semibold text-deep-charcoal">
+                            {lvl.label}
+                          </span>
+                          <span className="text-[12px] text-muted-sage">
+                            {lvl.description}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <span className="text-[13px] font-semibold text-deep-charcoal">
+                    How would you describe your fitness experience?
+                  </span>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {EXPERIENCE_LEVELS.map((lvl) => {
+                      const selected = form.trainingExperience === lvl.value;
+                      return (
+                        <button
+                          key={lvl.value}
+                          type="button"
+                          onClick={() =>
+                            setForm((p) => ({
+                              ...p,
+                              trainingExperience: lvl.value,
+                            }))
+                          }
+                          className={`flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-[12px] border px-3 py-3 text-center transition-all ${
+                            selected
+                              ? "border-burgundy bg-burgundy text-pure-white"
+                              : "border-neutral-border bg-pure-white text-deep-charcoal hover:bg-soft-mist"
+                          }`}
+                        >
+                          <span className="text-[14.5px] font-semibold">
+                            {lvl.label}
+                          </span>
+                          <span
+                            className={`mt-0.5 text-[11px] ${
+                              selected ? "text-pure-white/85" : "text-muted-sage"
+                            }`}
+                          >
+                            Level {lvl.number}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 4: PREFERRED TRAINING TYPE */}
+            {currentScreen === "training_style" && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h1 className="font-serif text-[32px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                    What type of training{" "}
+                    <span className="italic font-normal text-burgundy">
+                      do you prefer?
+                    </span>
+                  </h1>
+                  <p className="mt-2 text-[14.5px] text-muted-sage">
+                    Helps your coach understand your training environment.
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  {EXPERIENCE_LEVELS.map((lvl) => {
-                    const selected = form.trainingExperience === lvl.value;
+                  {TRAINING_LOCATIONS.map((loc) => {
+                    const selected = form.trainingLocation === loc.value;
+                    const Icon =
+                      loc.value === "gym"
+                        ? Building2
+                        : loc.value === "home"
+                          ? Home
+                          : RefreshCw;
                     return (
                       <button
-                        key={lvl.value}
+                        key={loc.value}
                         type="button"
                         onClick={() =>
                           setForm((p) => ({
                             ...p,
-                            trainingExperience: lvl.value,
+                            trainingLocation: loc.value,
                           }))
                         }
-                        className={`flex min-h-[68px] w-full cursor-pointer items-center justify-between gap-4 rounded-[12px] border px-4 py-3.5 text-left transition-all ${
+                        className={`flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 rounded-[12px] border px-4 py-3.5 text-left transition-all ${
                           selected
                             ? "border-soft-sage bg-pale-sage"
                             : "border-neutral-border bg-pure-white hover:bg-soft-mist"
                         }`}
                       >
-                        <div>
-                          <p className="text-[15px] font-semibold text-deep-charcoal">
-                            {lvl.label}
-                          </p>
-                          <p className="mt-0.5 text-[13px] text-muted-sage">
-                            {lvl.description}
-                          </p>
+                        <div className="flex items-center gap-3.5">
+                          <span
+                            className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                              selected
+                                ? "bg-dark-forest text-pure-white"
+                                : "bg-soft-mist text-deep-charcoal"
+                            }`}
+                          >
+                            <Icon className="h-4.5 w-4.5" />
+                          </span>
+                          <div>
+                            <p className="text-[15px] font-semibold text-deep-charcoal">
+                              {loc.label}
+                            </p>
+                            <p className="text-[13px] text-muted-sage">
+                              {loc.description}
+                            </p>
+                          </div>
                         </div>
                         <span
                           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
@@ -597,54 +681,173 @@ export function OnboardingFlow({
               </div>
             )}
 
-            {/* STEP 4: ROUTINE (LOCATION + FREQUENCY) */}
-            {currentScreen === "training" && (
+            {/* STEP 5: INJURIES & FOOD ALLERGIES */}
+            {currentScreen === "health_allergies" && (
               <div className="flex flex-col gap-6">
                 <div>
-                  <h1 className="font-serif text-[34px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
-                    Make wellness{" "}
+                  <h1 className="font-serif text-[32px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                    Injuries &amp;{" "}
                     <span className="italic font-normal text-burgundy">
-                      fit your life.
+                      food allergies.
                     </span>
                   </h1>
-                  <p className="mt-2 text-[15px] text-muted-sage">
-                    Tell us where you train and how many days per week feel
-                    realistic.
+                  <p className="mt-2 text-[14.5px] text-muted-sage">
+                    Anything we should know so your workouts and meal plan stay
+                    safe and comfortable.
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-2.5">
-                  <span className="text-[13px] font-semibold text-deep-charcoal">
-                    Where will you mostly train?
+                {/* Injuries */}
+                <div className="flex flex-col gap-2.5 rounded-[14px] border border-neutral-border bg-pure-white p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13.5px] font-semibold text-deep-charcoal">
+                      Any injuries or physical limitations?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNoInjuries((v) => !v);
+                        if (!noInjuries) {
+                          setForm((p) => ({ ...p, injuriesNotes: "" }));
+                        }
+                      }}
+                      className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-semibold transition-colors ${
+                        noInjuries
+                          ? "bg-pale-sage text-dark-forest"
+                          : "bg-soft-mist text-muted-sage"
+                      }`}
+                    >
+                      {noInjuries ? "✓ None" : "Mark as None"}
+                    </button>
+                  </div>
+                  {!noInjuries && (
+                    <textarea
+                      rows={2}
+                      value={form.injuriesNotes}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          injuriesNotes: e.target.value,
+                        }))
+                      }
+                      placeholder="e.g. Mild knee discomfort on deep squats, lower back sensitivity..."
+                      className="w-full rounded-[10px] border border-neutral-border bg-soft-mist/40 px-3.5 py-2.5 text-[14px] focus:border-burgundy focus:outline-none"
+                    />
+                  )}
+                </div>
+
+                {/* Food Allergies */}
+                <div className="flex flex-col gap-2.5 rounded-[14px] border border-neutral-border bg-pure-white p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13.5px] font-semibold text-deep-charcoal">
+                      Any food-related allergies?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNoAllergies((v) => !v);
+                        if (!noAllergies) {
+                          setForm((p) => ({ ...p, foodAllergies: "" }));
+                        }
+                      }}
+                      className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-semibold transition-colors ${
+                        noAllergies
+                          ? "bg-pale-sage text-dark-forest"
+                          : "bg-soft-mist text-muted-sage"
+                      }`}
+                    >
+                      {noAllergies ? "✓ None" : "Mark as None"}
+                    </button>
+                  </div>
+                  {!noAllergies && (
+                    <textarea
+                      rows={2}
+                      value={form.foodAllergies}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          foodAllergies: e.target.value,
+                        }))
+                      }
+                      placeholder="e.g. Peanuts, shellfish, dairy, eggs..."
+                      className="w-full rounded-[10px] border border-neutral-border bg-soft-mist/40 px-3.5 py-2.5 text-[14px] focus:border-burgundy focus:outline-none"
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* STEP 6: LOCATION & FOOD STYLE (FOR GLOBAL AI MEAL PLANNER) */}
+            {currentScreen === "location_food" && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h1 className="font-serif text-[32px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
+                    Location &amp;{" "}
+                    <span className="italic font-normal text-burgundy">
+                      food style.
+                    </span>
+                  </h1>
+                  <p className="mt-2 text-[14.5px] text-muted-sage">
+                    So your meal plan and grocery list use ingredients that are
+                    easy to find where you live.
+                  </p>
+                </div>
+
+                {/* Country / Region */}
+                <div className="flex flex-col gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-deep-charcoal">
+                    <Globe className="h-3.5 w-3.5 text-burgundy" />
+                    Where are you currently based?
                   </span>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {TRAINING_LOCATIONS.map((loc) => {
-                      const selected = form.trainingLocation === loc.value;
-                      const Icon =
-                        loc.value === "gym"
-                          ? Building2
-                          : loc.value === "home"
-                            ? Home
-                            : RefreshCw;
+                  <div className="flex flex-wrap gap-2">
+                    {LOCATION_COUNTRIES.map((country) => {
+                      const selected = form.locationCountry === country;
                       return (
                         <button
-                          key={loc.value}
+                          key={country}
                           type="button"
                           onClick={() =>
-                            setForm((p) => ({
-                              ...p,
-                              trainingLocation: loc.value,
-                            }))
+                            setForm((p) => ({ ...p, locationCountry: country }))
                           }
-                          className={`flex min-h-[82px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] border px-3 py-3 text-center transition-all ${
+                          className={`min-h-[40px] cursor-pointer rounded-full border px-3.5 text-[13px] font-semibold transition-all ${
                             selected
-                              ? "border-soft-sage bg-pale-sage text-dark-forest"
+                              ? "border-burgundy bg-burgundy text-pure-white"
                               : "border-neutral-border bg-pure-white text-deep-charcoal hover:bg-soft-mist"
                           }`}
                         >
-                          <Icon className="h-4 w-4" />
-                          <span className="text-[13.5px] font-semibold">
-                            {loc.label}
+                          {country}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Cuisine Style */}
+                <div className="flex flex-col gap-2">
+                  <span className="text-[13px] font-semibold text-deep-charcoal">
+                    What kind of meals do you enjoy most?
+                  </span>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {CUISINE_PREFERENCES.map((c) => {
+                      const selected = form.cuisinePreference === c.value;
+                      return (
+                        <button
+                          key={c.value}
+                          type="button"
+                          onClick={() =>
+                            setForm((p) => ({ ...p, cuisinePreference: c.value }))
+                          }
+                          className={`flex min-h-[68px] cursor-pointer flex-col justify-center rounded-[12px] border px-3.5 py-2.5 text-left transition-all ${
+                            selected
+                              ? "border-soft-sage bg-pale-sage"
+                              : "border-neutral-border bg-pure-white hover:bg-soft-mist"
+                          }`}
+                        >
+                          <span className="text-[13.5px] font-semibold text-deep-charcoal">
+                            {c.label}
+                          </span>
+                          <span className="mt-0.5 text-[11.5px] leading-snug text-muted-sage">
+                            {c.description}
                           </span>
                         </button>
                       );
@@ -652,30 +855,28 @@ export function OnboardingFlow({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-2.5">
+                {/* Dietary Preference */}
+                <div className="flex flex-col gap-2">
                   <span className="text-[13px] font-semibold text-deep-charcoal">
-                    How many days per week can you train?
+                    Dietary preference (optional)
                   </span>
-                  <div className="grid grid-cols-4 gap-2.5">
-                    {TRAINING_FREQUENCIES.map((freq) => {
-                      const selected = form.trainingFrequency === freq.value;
+                  <div className="flex flex-wrap gap-2">
+                    {DIETARY_PREFERENCES.map((diet) => {
+                      const selected = form.dietaryPreference === diet;
                       return (
                         <button
-                          key={freq.value}
+                          key={diet}
                           type="button"
                           onClick={() =>
-                            setForm((p) => ({
-                              ...p,
-                              trainingFrequency: freq.value,
-                            }))
+                            setForm((p) => ({ ...p, dietaryPreference: diet }))
                           }
-                          className={`h-12 cursor-pointer rounded-[10px] border text-[14px] font-semibold transition-all ${
+                          className={`min-h-[38px] cursor-pointer rounded-full border px-3.5 text-[12.5px] font-semibold transition-all ${
                             selected
-                              ? "border-burgundy bg-burgundy text-pure-white"
+                              ? "border-dark-forest bg-dark-forest text-pure-white"
                               : "border-neutral-border bg-pure-white text-deep-charcoal hover:bg-soft-mist"
                           }`}
                         >
-                          {freq.label}
+                          {diet}
                         </button>
                       );
                     })}
@@ -683,185 +884,54 @@ export function OnboardingFlow({
                 </div>
               </div>
             )}
-
-            {/* STEP 5: OPTIONAL PROGRESS PHOTO */}
-            {currentScreen === "photo" && (
-              <div className="flex flex-col gap-6">
-                <div>
-                  <h1 className="font-serif text-[34px] font-medium leading-[1.1] text-deep-charcoal sm:text-[40px]">
-                    Every journey has a{" "}
-                    <span className="italic font-normal text-burgundy">
-                      starting point.
-                    </span>
-                  </h1>
-                  <p className="mt-2 text-[15px] text-muted-sage">
-                    Add an optional private Week 0 photo, or skip and head
-                    straight into your dashboard.
-                  </p>
-                </div>
-
-                {form.startingPhotoKey ? (
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-neutral-border bg-soft-mist">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={form.startingPhotoKey}
-                      alt="Starting progress preview"
-                      className="h-full w-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setForm((p) => ({ ...p, startingPhotoKey: "" }))
-                      }
-                      className="absolute right-3 top-3 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-pure-white/95 px-3 text-[12.5px] font-semibold text-danger shadow-xs"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" /> Remove
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-soft-sage bg-soft-mist/60 px-6 py-10 text-center transition-colors hover:bg-pale-sage/60"
-                  >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-pure-white text-burgundy">
-                      <Camera className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <p className="text-[14.5px] font-semibold text-deep-charcoal">
-                        Add progress photo (optional)
-                      </p>
-                      <p className="mt-0.5 text-[12.5px] text-muted-sage">
-                        Take a photo or choose from your gallery
-                      </p>
-                    </div>
-                  </button>
-                )}
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoUpload}
-                  className="sr-only"
-                />
-
-                <p className="inline-flex items-start gap-2 rounded-xl bg-pale-sage/75 p-3.5 text-[12.5px] text-deep-charcoal">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-dark-forest" />
-                  Your progress photos are private and never shared publicly.
-                </p>
-              </div>
-            )}
-
-            {/* COMPLETION SCREEN */}
-            {currentScreen === "complete" && (
-              <div className="flex flex-col items-center py-6 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-pale-sage text-dark-forest">
-                  <Check className="h-7 w-7" strokeWidth={2.3} />
-                </div>
-                <h1 className="mt-6 font-serif text-[38px] font-medium leading-tight text-deep-charcoal sm:text-[44px]">
-                  You&apos;re ready,{" "}
-                  <span className="italic font-normal text-burgundy">
-                    {firstName}.
-                  </span>
-                </h1>
-                <p className="mt-2.5 max-w-md text-[15.5px] leading-relaxed text-muted-sage">
-                  Your wellness journey starts today. Train at your pace, stay
-                  consistent, and celebrate your progress.
-                </p>
-
-                <div className="mt-7 w-full rounded-2xl bg-pale-sage p-5 text-left">
-                  <p className="text-[11px] font-semibold uppercase tracking-[1.4px] text-dark-forest">
-                    YOUR PERSONALIZED SETUP
-                  </p>
-                  <div className="mt-2.5 space-y-1.5 text-[14px] text-deep-charcoal">
-                    {form.fitnessGoal && (
-                      <p>
-                        <strong>Focus:</strong> {form.fitnessGoal}
-                      </p>
-                    )}
-                    {form.trainingFrequency && (
-                      <p>
-                        <strong>Weekly rhythm:</strong>{" "}
-                        {form.trainingFrequency.replace("_", " ")} / week
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    router.push("/app");
-                    router.refresh();
-                  }}
-                  className="mt-8 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-burgundy px-8 text-[15px] font-semibold text-pure-white hover:bg-burgundy-hover"
-                >
-                  Go to my dashboard
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            )}
           </div>
 
           {error && (
             <p
               role="alert"
-              className="mt-5 rounded-[10px] bg-danger-soft px-4 py-3 text-[13.5px] font-medium text-danger"
+              className="mt-4 rounded-xl border border-danger/25 bg-danger/5 px-4 py-3 text-[13.5px] font-medium text-danger"
             >
               {error}
             </p>
           )}
         </div>
 
-        {/* Sticky Bottom Controls (Mobile-Friendly Safe Area) */}
+        {/* Sticky Bottom Navigation Bar for Question Steps */}
         {activeStepIndex >= 0 && (
-          <div className="sticky bottom-0 mx-auto mt-8 flex w-full max-w-[520px] items-center justify-between gap-3 border-t border-neutral-border bg-pure-white/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-sm">
+          <div className="mx-auto mt-8 flex w-full max-w-[560px] items-center justify-between gap-3 border-t border-neutral-border pt-5">
             <button
               type="button"
-              disabled={saving}
               onClick={goBack}
-              className="inline-flex h-12 cursor-pointer items-center gap-1.5 rounded-[10px] border border-neutral-border px-5 text-[14px] font-semibold text-deep-charcoal hover:bg-soft-mist disabled:opacity-50"
+              disabled={saving}
+              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] border border-neutral-border bg-pure-white px-4 text-[14px] font-semibold text-deep-charcoal transition-colors hover:bg-soft-mist disabled:opacity-50"
             >
               <ArrowLeft className="h-4 w-4" />
               Back
             </button>
 
-            <div className="flex items-center gap-2.5">
-              {isOptionalStep && (
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => advanceFromCurrentStep({ skip: true })}
-                  className="h-12 cursor-pointer px-3 text-[13.5px] font-semibold text-muted-sage hover:text-deep-charcoal"
-                >
-                  Skip
-                </button>
+            <button
+              type="button"
+              disabled={!canContinue || saving}
+              onClick={advanceFromCurrentStep}
+              className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-burgundy px-6 text-[14.5px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : activeStepIndex === totalSteps - 1 ? (
+                <>
+                  Finish assessment
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              ) : (
+                <>
+                  Continue
+                  <ArrowRight className="h-4 w-4" />
+                </>
               )}
-              <button
-                type="button"
-                disabled={saving || !canContinue}
-                onClick={() => advanceFromCurrentStep()}
-                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-[10px] bg-burgundy px-6 text-[14px] font-semibold text-pure-white hover:bg-burgundy-hover disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {saving ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : activeStepIndex === totalSteps - 1 ? (
-                  <>
-                    Finish setup
-                    <Check className="h-4 w-4" />
-                  </>
-                ) : (
-                  <>
-                    Continue
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </button>
-            </div>
+            </button>
           </div>
         )}
       </main>

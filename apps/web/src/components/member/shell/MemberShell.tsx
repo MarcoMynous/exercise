@@ -39,6 +39,7 @@ function getInitials(name: string, email: string): string {
 
 function getPageTitle(pathname: string | null): string {
   if (!pathname || pathname === "/app") return "Home";
+  if (pathname.startsWith("/app/coaching")) return "Personal Coaching";
   if (pathname.startsWith("/app/training")) return "Training";
   if (pathname.startsWith("/app/cookbook")) return "Cookbook";
   if (pathname.startsWith("/app/progress")) return "Progress";
@@ -66,8 +67,12 @@ export function MemberShell({
   const [signingOut, setSigningOut] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  // Onboarding and the immersive Active Workout Player hide the primary navigation chrome
-  if (pathname?.startsWith("/app/onboarding") || pathname?.endsWith("/play")) {
+  // Onboarding, program selection, and the immersive Active Workout Player hide the primary navigation chrome
+  if (
+    pathname?.startsWith("/app/onboarding") ||
+    pathname?.startsWith("/app/choose-program") ||
+    pathname?.endsWith("/play")
+  ) {
     return <>{children}</>;
   }
 

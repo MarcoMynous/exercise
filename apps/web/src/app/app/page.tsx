@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, eq, memberProfiles, user } from "@atelier/db";
@@ -60,6 +61,32 @@ export default async function MemberHomePage() {
         firstName={firstName}
         primaryGoal={dbUser.primaryGoal ?? null}
       />
+
+      {/* Quick Access Bar: Personal Coaching Hub & All Programs */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-soft-sage/70 bg-pale-sage/70 px-5 py-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[1.4px] text-dark-forest">
+            PERSONAL COACHING
+          </p>
+          <p className="mt-0.5 text-[14px] font-medium text-deep-charcoal">
+            Access your Workout Guide, AI Meal Guide &amp; Grocery List, Progress, and Weekly Check-in.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/app/coaching"
+            className="inline-flex h-10 items-center rounded-[10px] bg-burgundy px-4 text-[13px] font-semibold text-pure-white transition-colors hover:bg-burgundy-hover"
+          >
+            Open Coaching Hub →
+          </Link>
+          <Link
+            href="/app/choose-program"
+            className="inline-flex h-10 items-center rounded-[10px] border border-neutral-border bg-pure-white px-4 text-[13px] font-semibold text-deep-charcoal transition-colors hover:bg-soft-mist"
+          >
+            All Programs
+          </Link>
+        </div>
+      </div>
 
       {/* Section B — Today's Training (Pale Sage Split) */}
       <TodayTrainingBanner />

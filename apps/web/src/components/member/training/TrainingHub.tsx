@@ -164,6 +164,11 @@ export function TrainingHub({ initialState }: TrainingHubProps) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || "Could not enroll right now.");
       }
+      if (program.category === "personal_coaching") {
+        router.push("/app/coaching");
+        router.refresh();
+        return;
+      }
       setSelectedProgramId(program.id);
       setSelectedWeek(1);
       setRewatchIntro(false);
@@ -212,12 +217,23 @@ export function TrainingHub({ initialState }: TrainingHubProps) {
     <div className="flex flex-col gap-8">
       {/* Minimal Page Header */}
       <div className="flex flex-col gap-1">
-        <h1 className="font-serif text-[34px] font-medium leading-tight text-deep-charcoal sm:text-[40px]">
-          Training
-        </h1>
-        <p className="text-[15.5px] text-muted-sage">
-          Stronger with every session.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="font-serif text-[34px] font-medium leading-tight text-deep-charcoal sm:text-[40px]">
+              Training
+            </h1>
+            <p className="text-[15.5px] text-muted-sage">
+              Stronger with every session.
+            </p>
+          </div>
+          <Link
+            href="/app/coaching"
+            className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-pale-sage px-4 text-[13.5px] font-semibold text-dark-forest transition-colors hover:bg-burgundy hover:text-pure-white"
+          >
+            Personal Coaching Hub
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
 
         {/* Understated Tabs */}
         <div

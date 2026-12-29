@@ -7,30 +7,76 @@ import { auth } from "@/lib/auth";
 const numericStringSchema = z
   .string()
   .trim()
-  .refine((v) => v === "" || (!Number.isNaN(Number(v)) && Number(v) > 0 && Number(v) < 500), {
-    message: "Please enter a valid positive number",
-  })
+  .refine(
+    (v) =>
+      v === "" || (!Number.isNaN(Number(v)) && Number(v) > 0 && Number(v) < 500),
+    {
+      message: "Please enter a valid positive number",
+    }
+  )
+  .optional();
+
+const ageStringSchema = z
+  .string()
+  .trim()
+  .refine(
+    (v) =>
+      v === "" ||
+      (Number.isInteger(Number(v)) && Number(v) >= 14 && Number(v) <= 100),
+    {
+      message: "Please enter a valid age",
+    }
+  )
   .optional();
 
 const onboardingPayloadSchema = z.object({
   fitnessGoal: z.string().trim().max(120).optional(),
+  focusAreas: z.array(z.string().trim().max(60)).max(12).optional(),
+  age: ageStringSchema,
+  gender: z.enum(["female", "male", "prefer_not_to_say", ""]).optional(),
   startingWeightKg: numericStringSchema,
   heightCm: numericStringSchema,
-  startingWaistCm: numericStringSchema,
+  activityLevel: z
+    .enum([
+      "sedentary",
+      "lightly_active",
+      "moderately_active",
+      "very_active",
+      "",
+    ])
+    .optional(),
   trainingExperience: z
-    .enum(["beginner", "intermediate", "experienced", ""])
+    .enum(["beginner", "intermediate", "advanced", "experienced", ""])
     .optional(),
   trainingLocation: z.enum(["gym", "home", "both", ""]).optional(),
-  trainingFrequency: z
-    .enum(["2_days", "3_days", "4_days", "5_plus", ""])
+  injuriesNotes: z.string().trim().max(600).optional(),
+  foodAllergies: z.string().trim().max(600).optional(),
+  locationCountry: z.string().trim().max(80).optional(),
+  cuisinePreference: z
+    .enum(["nigerian", "western", "mixed", "mediterranean", ""])
     .optional(),
-  startingPhotoKey: z.string().max(1_500_000).optional(),
+  dietaryPreference: z.string().trim().max(60).optional(),
   whatsappNumber: z.string().trim().max(30).optional(),
   whatsappOptIn: z.boolean().optional(),
   emailRemindersOptIn: z.boolean().optional(),
-  lastCompletedStep: z.number().int().min(0).max(6).optional(),
+  lastCompletedStep: z.number().int().min(0).max(8).optional(),
   complete: z.boolean().optional(),
 });
+
+function activityToFrequency(activity?: string): string | undefined {
+  switch (activity) {
+    case "sedentary":
+      return "2_days";
+    case "lightly_active":
+      return "2_days";
+    case "moderately_active":
+      return "4_days";
+    case "very_active":
+      return "5_plus";
+    default:
+      return undefined;
+  }
+}
 
 export async function PATCH(request: Request) {
   const session = await auth.api.getSession({
@@ -65,7 +111,16 @@ export async function PATCH(request: Request) {
   };
 
   if (data.fitnessGoal !== undefined) {
-    updateFields.fitnessGoal = data.fitnessGoal || null;
+    updateFields.fitnessGoal = data.fitnessGoal || "Weight Loss";
+  }
+  if (data.focusAreas !== undefined) {
+    updateFields.focusAreas = data.focusAreas;
+  }
+  if (data.age !== undefined) {
+    updateFields.age = data.age ? Number(data.age) : null;
+  }
+  if (data.gender !== undefined) {
+    updateFields.gender = data.gender || null;
   }
   if (data.startingWeightKg !== undefined) {
     updateFields.startingWeightKg = data.startingWeightKg || null;
@@ -73,8 +128,12 @@ export async function PATCH(request: Request) {
   if (data.heightCm !== undefined) {
     updateFields.heightCm = data.heightCm || null;
   }
-  if (data.startingWaistCm !== undefined) {
-    updateFields.startingWaistCm = data.startingWaistCm || null;
+  if (data.activityLevel !== undefined) {
+    updateFields.activityLevel = data.activityLevel || null;
+    const mappedFreq = activityToFrequency(data.activityLevel);
+    if (mappedFreq) {
+      updateFields.trainingFrequency = mappedFreq;
+    }
   }
   if (data.trainingExperience !== undefined) {
     updateFields.trainingExperience = data.trainingExperience || null;
@@ -82,11 +141,20 @@ export async function PATCH(request: Request) {
   if (data.trainingLocation !== undefined) {
     updateFields.trainingLocation = data.trainingLocation || null;
   }
-  if (data.trainingFrequency !== undefined) {
-    updateFields.trainingFrequency = data.trainingFrequency || null;
+  if (data.injuriesNotes !== undefined) {
+    updateFields.injuriesNotes = data.injuriesNotes || null;
   }
-  if (data.startingPhotoKey !== undefined) {
-    updateFields.startingPhotoKey = data.startingPhotoKey || null;
+  if (data.foodAllergies !== undefined) {
+    updateFields.foodAllergies = data.foodAllergies || null;
+  }
+  if (data.locationCountry !== undefined) {
+    updateFields.locationCountry = data.locationCountry || null;
+  }
+  if (data.cuisinePreference !== undefined) {
+    updateFields.cuisinePreference = data.cuisinePreference || null;
+  }
+  if (data.dietaryPreference !== undefined) {
+    updateFields.dietaryPreference = data.dietaryPreference || null;
   }
   if (data.whatsappNumber !== undefined) {
     updateFields.whatsappNumber = data.whatsappNumber || null;
@@ -118,7 +186,7 @@ export async function PATCH(request: Request) {
   // Sync primaryGoal and onboardingCompleted on user table
   const userUpdates: Partial<typeof user.$inferInsert> = { updatedAt: now };
   if (data.fitnessGoal !== undefined) {
-    userUpdates.primaryGoal = data.fitnessGoal || null;
+    userUpdates.primaryGoal = data.fitnessGoal || "Weight Loss";
   }
   if (data.complete) {
     userUpdates.onboardingCompleted = true;
@@ -126,7 +194,7 @@ export async function PATCH(request: Request) {
 
   await db.update(user).set(userUpdates).where(eq(user.id, userId));
 
-  // On completion, record Week 0 baseline progress entry if not already recorded (never overwrites history)
+  // Record Week 0 baseline progress entry if not already recorded (never overwrites history)
   if (data.complete) {
     const existingWeek0 = await db
       .select({ id: progressMetrics.id })
@@ -146,19 +214,13 @@ export async function PATCH(request: Request) {
         .where(eq(memberProfiles.userId, userId))
         .limit(1);
 
-      if (
-        profile &&
-        (profile.startingWeightKg ||
-          profile.startingWaistCm ||
-          profile.startingPhotoKey)
-      ) {
+      if (profile && profile.startingWeightKg) {
         await db.insert(progressMetrics).values({
           userId,
           weekNumber: 0,
           weightKg: profile.startingWeightKg,
           waistCm: profile.startingWaistCm,
-          photoKey: profile.startingPhotoKey,
-          notes: "Week 0 starting baseline from onboarding",
+          notes: "Week 0 starting baseline from fitness assessment",
           recordedAt: now,
         });
       }

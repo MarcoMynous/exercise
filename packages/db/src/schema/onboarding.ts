@@ -1,6 +1,7 @@
 import {
   boolean,
   integer,
+  jsonb,
   numeric,
   pgTable,
   text,
@@ -29,12 +30,21 @@ export const memberProfiles = pgTable("member_profiles", {
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
   fitnessGoal: text("fitness_goal"),
+  focusAreas: jsonb("focus_areas").$type<string[]>().notNull().default([]),
+  age: integer("age"),
+  gender: text("gender"),
   startingWeightKg: numeric("starting_weight_kg", { precision: 5, scale: 2 }),
   heightCm: numeric("height_cm", { precision: 5, scale: 2 }),
   startingWaistCm: numeric("starting_waist_cm", { precision: 5, scale: 2 }),
-  trainingExperience: text("training_experience"), // 'beginner' | 'intermediate' | 'experienced'
+  activityLevel: text("activity_level"), // 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active'
+  trainingExperience: text("training_experience"), // 'beginner' | 'intermediate' | 'advanced' | 'experienced'
   trainingLocation: text("training_location"), // 'gym' | 'home' | 'both'
   trainingFrequency: text("training_frequency"), // '2_days' | '3_days' | '4_days' | '5_plus'
+  injuriesNotes: text("injuries_notes"),
+  foodAllergies: text("food_allergies"),
+  locationCountry: text("location_country"),
+  cuisinePreference: text("cuisine_preference"),
+  dietaryPreference: text("dietary_preference"),
   startingPhotoKey: text("starting_photo_key"),
   whatsappNumber: text("whatsapp_number"),
   whatsappOptIn: boolean("whatsapp_opt_in").notNull().default(false),

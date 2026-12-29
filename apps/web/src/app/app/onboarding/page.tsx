@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, db, entitlements, eq, memberProfiles, user } from "@atelier/db";
+import { db, eq, memberProfiles, user } from "@atelier/db";
 import { auth } from "@/lib/auth";
 import { BRAND } from "@/lib/landing-data";
-import { resolveAccessTrack, type OnboardingData } from "@/lib/onboarding";
+import {
+  WEIGHT_LOSS_GOAL,
+  type OnboardingData,
+} from "@/lib/onboarding";
 import { OnboardingFlow } from "@/components/onboarding/OnboardingFlow";
 
 export const metadata: Metadata = {
-  title: `Personalize Your Journey — ${BRAND.name}`,
+  title: `Fitness Assessment — ${BRAND.name}`,
   description:
-    "A short 1–2 minute onboarding to personalize your Dream Body training and nutrition experience.",
+    "A quick 2-minute fitness assessment to personalize your Dream Body training and nutrition plan.",
 };
 
 export default async function OnboardingPage() {
@@ -22,31 +25,16 @@ export default async function OnboardingPage() {
     redirect("/sign-in");
   }
 
-  const [dbUser] = await db
-    .select({
-      name: user.name,
-      email: user.email,
-      onboardingCompleted: user.onboardingCompleted,
-    })
-    .from(user)
-    .where(eq(user.id, session.user.id))
-    .limit(1);
-
-  // Onboarding happens only once — returning members go straight to dashboard
-  if (dbUser?.onboardingCompleted) {
-    redirect("/app");
-  }
-
-  const [activeEntitlements, profileRows] = await Promise.all([
+  const [[dbUser], [profile]] = await Promise.all([
     db
-      .select({ type: entitlements.type })
-      .from(entitlements)
-      .where(
-        and(
-          eq(entitlements.userId, session.user.id),
-          eq(entitlements.status, "active")
-        )
-      ),
+      .select({
+        name: user.name,
+        email: user.email,
+        onboardingCompleted: user.onboardingCompleted,
+      })
+      .from(user)
+      .where(eq(user.id, session.user.id))
+      .limit(1),
     db
       .select()
       .from(memberProfiles)
@@ -54,18 +42,28 @@ export default async function OnboardingPage() {
       .limit(1),
   ]);
 
-  const track = resolveAccessTrack(activeEntitlements.map((e) => e.type));
-  const profile = profileRows[0];
+  if (dbUser?.onboardingCompleted) {
+    redirect("/app");
+  }
 
   const initialData: OnboardingData = {
-    fitnessGoal: profile?.fitnessGoal ?? "",
+    fitnessGoal: profile?.fitnessGoal ?? WEIGHT_LOSS_GOAL.value,
+    focusAreas: Array.isArray(profile?.focusAreas) ? profile.focusAreas : [],
+    age: profile?.age ? String(profile.age) : "",
+    gender: profile?.gender ?? "",
     startingWeightKg: profile?.startingWeightKg ?? "",
     heightCm: profile?.heightCm ?? "",
-    startingWaistCm: profile?.startingWaistCm ?? "",
-    trainingExperience: profile?.trainingExperience ?? "",
+    activityLevel: profile?.activityLevel ?? "",
+    trainingExperience:
+      profile?.trainingExperience === "experienced"
+        ? "advanced"
+        : (profile?.trainingExperience ?? ""),
     trainingLocation: profile?.trainingLocation ?? "",
-    trainingFrequency: profile?.trainingFrequency ?? "",
-    startingPhotoKey: profile?.startingPhotoKey ?? "",
+    injuriesNotes: profile?.injuriesNotes ?? "",
+    foodAllergies: profile?.foodAllergies ?? "",
+    locationCountry: profile?.locationCountry ?? "Nigeria",
+    cuisinePreference: profile?.cuisinePreference ?? "",
+    dietaryPreference: profile?.dietaryPreference ?? "No restrictions",
     lastCompletedStep: profile?.lastCompletedStep ?? 0,
   };
 
@@ -74,11 +72,5 @@ export default async function OnboardingPage() {
     session.user.email.split("@")[0] ||
     "there";
 
-  return (
-    <OnboardingFlow
-      firstName={displayName}
-      track={track}
-      initialData={initialData}
-    />
-  );
+  return <OnboardingFlow firstName={displayName} initialData={initialData} />;
 }
